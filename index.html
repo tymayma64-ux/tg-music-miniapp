@@ -48,7 +48,7 @@
       gap: 8px;
     }
     .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; opacity: 0.92; }
-    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .pill-btn {
       padding: 6px 11px;
       border-radius: 999px;
@@ -59,18 +59,22 @@
       cursor: pointer;
     }
     .pill-btn:active { transform: scale(0.97); }
+    .pill-btn.active {
+      background: rgba(255, 77, 141, 0.25);
+      border-color: var(--accent);
+      color: #ffb3cf;
+    }
     .pill-btn.armed {
       background: rgba(255, 77, 141, 0.28);
       border-color: var(--accent);
       color: #ffb3cf;
     }
 
-    /* Широкая сцена на всю ширину экрана */
     .stage {
       position: relative;
       width: 100%;
       flex: 1;
-      min-height: 390px;
+      min-height: 410px;
       border-radius: 26px;
       overflow: hidden;
       background: #111526;
@@ -118,17 +122,100 @@
       backdrop-filter: blur(8px);
     }
 
-    /* Название чуть ниже + время + кнопки управления прямо на сцене */
+    /* Оверлей текста песни в стиле Spotify поверх сцены */
+    .lyrics-box {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      margin: 10px 0;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(8, 10, 18, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .lyrics-box.open { display: flex; }
+    .lyrics-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      opacity: 0.85;
+    }
+    .lyrics-actions { display: flex; gap: 6px; }
+    .lyrics-mini-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .lyrics-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      scroll-behavior: smooth;
+    }
+    .lyric-line {
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.45);
+      transition: color 0.18s ease, transform 0.18s ease;
+      cursor: pointer;
+    }
+    .lyric-line.active {
+      color: #fff;
+      font-size: 17px;
+      text-shadow: 0 0 14px rgba(255, 77, 141, 0.45);
+      transform: translateX(3px);
+    }
+    .lyric-plain {
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.86);
+      white-space: pre-wrap;
+    }
+    .lyrics-editor {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .lyrics-editor.open { display: flex; }
+    .lyrics-editor textarea {
+      flex: 1;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      padding: 10px;
+      font-size: 13px;
+      resize: none;
+      outline: none;
+    }
+
     .stage-body {
       position: relative;
       z-index: 2;
-      margin-top: 32px;
+      margin-top: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding: 18px 16px;
+      gap: 12px;
+      padding: 16px 15px;
       border-radius: 24px;
-      background: rgba(9, 11, 20, 0.74);
+      background: rgba(9, 11, 20, 0.76);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255,255,255,0.12);
     }
@@ -140,7 +227,7 @@
     }
     .title-wrap { min-width: 0; flex: 1; }
     .title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       line-height: 1.25;
       word-break: break-word;
@@ -148,7 +235,7 @@
     .artist {
       font-size: 13px;
       opacity: 0.78;
-      margin-top: 4px;
+      margin-top: 3px;
       word-break: break-word;
     }
     .like-btn {
@@ -170,11 +257,7 @@
     }
     .status { font-size: 12px; color: #ff94bc; min-height: 15px; }
 
-    .time-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .time-row { display: flex; align-items: center; gap: 10px; }
     .time {
       font-size: 12px;
       opacity: 0.82;
@@ -210,7 +293,6 @@
       grid-template-columns: 44px 54px 1fr 54px 44px;
       gap: 8px;
       align-items: center;
-      margin-top: 2px;
     }
     .s-btn {
       height: 46px;
@@ -245,7 +327,6 @@
       justify-content: center;
       box-shadow: 0 8px 22px rgba(255, 77, 141, 0.35);
     }
-    .s-play:active { transform: scale(0.97); }
 
     .vibe-picker {
       display: flex;
@@ -509,6 +590,7 @@
   <div class="topbar">
     <span class="brand-title">VibeMusic</span>
     <div class="top-actions">
+      <button class="pill-btn" id="lyricsToggleBtn">Текст</button>
       <button class="pill-btn" id="wallBtn">Обои трека</button>
       <button class="pill-btn" id="clearWallBtn">Сброс</button>
       <button class="pill-btn" id="exitBtn" title="Выйти со второго нажатия">✕</button>
@@ -522,6 +604,27 @@
 
     <div class="stage-top">
       <span class="vibe-tag" id="vibeBadge">Вайб: авто</span>
+      <span class="vibe-tag" id="lyricsStatusBadge" style="display:none;">Лирика</span>
+    </div>
+
+    <div class="lyrics-box" id="lyricsBox">
+      <div class="lyrics-head">
+        <span id="lyricsSourceLabel">Автопоиск текста...</span>
+        <div class="lyrics-actions">
+          <button class="lyrics-mini-btn" id="editLyricsBtn">Свой текст</button>
+          <button class="lyrics-mini-btn" id="closeLyricsBtn">✕</button>
+        </div>
+      </div>
+
+      <div class="lyrics-scroll" id="lyricsScroll"></div>
+
+      <div class="lyrics-editor" id="lyricsEditor">
+        <textarea id="lyricsTextarea" placeholder="Вставь сюда текст песни (можно построчно или с таймингами [00:15.00] строчка)..."></textarea>
+        <div class="lyrics-actions">
+          <button class="lyrics-mini-btn" id="saveLyricsBtn">Сохранить</button>
+          <button class="lyrics-mini-btn" id="cancelLyricsBtn">Отмена</button>
+        </div>
+      </div>
     </div>
 
     <div class="stage-body">
@@ -605,6 +708,18 @@
     const loopBtn = document.getElementById("loopBtn");
     const likeBtn = document.getElementById("likeBtn");
     const exitBtn = document.getElementById("exitBtn");
+    const lyricsToggleBtn = document.getElementById("lyricsToggleBtn");
+    const lyricsBox = document.getElementById("lyricsBox");
+    const lyricsStatusBadge = document.getElementById("lyricsStatusBadge");
+    const lyricsSourceLabel = document.getElementById("lyricsSourceLabel");
+    const lyricsScroll = document.getElementById("lyricsScroll");
+    const editLyricsBtn = document.getElementById("editLyricsBtn");
+    const closeLyricsBtn = document.getElementById("closeLyricsBtn");
+    const lyricsEditor = document.getElementById("lyricsEditor");
+    const lyricsTextarea = document.getElementById("lyricsTextarea");
+    const saveLyricsBtn = document.getElementById("saveLyricsBtn");
+    const cancelLyricsBtn = document.getElementById("cancelLyricsBtn");
+
     const seek = document.getElementById("seek");
     const cur = document.getElementById("cur");
     const dur = document.getElementById("dur");
@@ -643,12 +758,19 @@
     let shuffleOn = false;
     let loopOn = false;
     let onlyFavorites = false;
+    let lyricsOpen = false;
+
+    // Состояние текста текущего трека
+    let syncedLines = []; // [{ time: sec, text: "..." }]
+    let plainText = "";
+    let activeLyricIdx = -1;
 
     let exitArmed = false;
     let exitTimer = null;
 
     let favorites = JSON.parse(localStorage.getItem("vibe_favorites") || "[]");
     let trackWallpapers = JSON.parse(localStorage.getItem("vibe_track_walls") || "{}");
+    let customLyrics = JSON.parse(localStorage.getItem("vibe_custom_lyrics") || "{}");
 
     const particles = Array.from({ length: 26 }, () => ({
       x: Math.random(),
@@ -666,6 +788,197 @@
       phase: Math.random() * Math.PI * 2,
       alpha: 0.16 + Math.random() * 0.24
     }));
+
+    function trackKey(track) {
+      return String(track?.file_id || track?.id || track?.title || "default");
+    }
+
+    function cleanQueryPart(s = "") {
+      return String(s)
+        .replace(/\.(mp3|wav|flac|m4a|ogg)$/i, "")
+        .replace(/\(official.*?\)|\[official.*?\]|\(lyrics.*?\)|\[lyrics.*?\]|\(audio.*?\)|\(prod\..*?\)/gi, "")
+        .replace(/[_]+/g, " ")
+        .trim();
+    }
+
+    function parseSyncedLrc(lrc = "") {
+      const lines = [];
+      const re = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)/;
+      for (const rawLine of String(lrc).split(/\r?\n/)) {
+        const m = rawLine.match(re);
+        if (m) {
+          const min = Number(m[1]);
+          const sec = Number(m[2]);
+          const ms = m[3] ? Number(m[3].padEnd(3, "0")) : 0;
+          const time = min * 60 + sec + ms / 1000;
+          const text = m[4].trim();
+          if (text) lines.push({ time, text });
+        }
+      }
+      return lines.sort((a, b) => a.time - b.time);
+    }
+
+    function renderLyricsView(sourceText = "") {
+      lyricsSourceLabel.textContent = sourceText;
+      lyricsScroll.innerHTML = "";
+      activeLyricIdx = -1;
+
+      if (syncedLines.length) {
+        syncedLines.forEach((line, i) => {
+          const div = document.createElement("div");
+          div.className = "lyric-line";
+          div.dataset.idx = String(i);
+          div.textContent = line.text;
+          div.onclick = () => {
+            audio.currentTime = line.time;
+            if (audio.paused) audio.play().catch(() => {});
+          };
+          lyricsScroll.appendChild(div);
+        });
+        syncLyricToTime(audio.currentTime || 0);
+      } else if (plainText.trim()) {
+        const div = document.createElement("div");
+        div.className = "lyric-plain";
+        div.textContent = plainText.trim();
+        lyricsScroll.appendChild(div);
+      } else {
+        lyricsScroll.innerHTML = `
+          <div class="lyric-plain" style="opacity:0.7;">
+            Текст песни не найден автоматически. Нажми «Свой текст» сверху, чтобы вставить текст или тайминги вручную.
+          </div>
+        `;
+      }
+    }
+
+    function syncLyricToTime(sec) {
+      if (!syncedLines.length || !lyricsOpen) return;
+      let idx = -1;
+      for (let i = 0; i < syncedLines.length; i++) {
+        if (sec >= syncedLines[i].time) idx = i;
+        else break;
+      }
+      if (idx === activeLyricIdx) return;
+      activeLyricIdx = idx;
+
+      const els = lyricsScroll.querySelectorAll(".lyric-line");
+      els.forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+      if (idx >= 0 && els[idx]) {
+        els[idx].scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    async function loadLyricsForTrack(track) {
+      syncedLines = [];
+      plainText = "";
+      if (!track) {
+        renderLyricsView("Нет трека");
+        return;
+      }
+
+      const key = trackKey(track);
+      if (customLyrics[key]) {
+        const raw = customLyrics[key];
+        const parsed = parseSyncedLrc(raw);
+        if (parsed.length) syncedLines = parsed;
+        else plainText = raw;
+        renderLyricsView("Свой сохранённый текст");
+        return;
+      }
+
+      const titleClean = cleanQueryPart(track.title || "");
+      const artistClean = cleanQueryPart(track.artist || "");
+      let qTitle = titleClean;
+      let qArtist = artistClean;
+
+      // Если исполнитель не указан, а в названии есть "Артист - Песня"
+      if (!qArtist && titleClean.includes(" - ")) {
+        const parts = titleClean.split(" - ");
+        qArtist = parts[0].trim();
+        qTitle = parts.slice(1).join(" - ").trim();
+      }
+
+      renderLyricsView("Ищу текст...");
+
+      try {
+        const params = new URLSearchParams();
+        if (qTitle) params.set("track_name", qTitle);
+        if (qArtist) params.set("artist_name", qArtist);
+
+        let res = await fetch(`https://lrclib.net/api/get?${params.toString()}`);
+        let data = res.ok ? await res.json() : null;
+
+        if (!data || (!data.syncedLyrics && !data.plainLyrics)) {
+          const searchRes = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(`${qArtist} ${qTitle}`.trim())}`);
+          const arr = searchRes.ok ? await searchRes.json() : [];
+          if (Array.isArray(arr) && arr.length) {
+            data = arr.find((x) => x.syncedLyrics) || arr.find((x) => x.plainLyrics) || null;
+          }
+        }
+
+        // Проверяем, что мы всё ещё на том же треке
+        if (trackKey(library[currentIndex]) !== key) return;
+
+        if (data?.syncedLyrics) {
+          syncedLines = parseSyncedLrc(data.syncedLyrics);
+          renderLyricsView("Синхронный текст (LRCLIB)");
+        } else if (data?.plainLyrics) {
+          plainText = data.plainLyrics;
+          renderLyricsView("Текст песни (LRCLIB)");
+        } else {
+          renderLyricsView("Текст не найден");
+        }
+      } catch (e) {
+        if (trackKey(library[currentIndex]) === key) {
+          renderLyricsView("Не удалось загрузить текст");
+        }
+      }
+    }
+
+    function setLyricsOpen(open) {
+      lyricsOpen = open;
+      lyricsBox.classList.toggle("open", open);
+      lyricsToggleBtn.classList.toggle("active", open);
+      lyricsStatusBadge.style.display = open ? "inline-block" : "none";
+      if (open) {
+        lyricsStatusBadge.textContent = "Текст";
+        syncLyricToTime(audio.currentTime || 0);
+      }
+    }
+
+    lyricsToggleBtn.onclick = () => setLyricsOpen(!lyricsOpen);
+    closeLyricsBtn.onclick = () => setLyricsOpen(false);
+
+    editLyricsBtn.onclick = () => {
+      const track = library[currentIndex];
+      if (!track) return;
+      const key = trackKey(track);
+      lyricsTextarea.value = customLyrics[key] || plainText || "";
+      lyricsEditor.classList.add("open");
+      lyricsScroll.style.display = "none";
+    };
+
+    cancelLyricsBtn.onclick = () => {
+      lyricsEditor.classList.remove("open");
+      lyricsScroll.style.display = "flex";
+    };
+
+    saveLyricsBtn.onclick = () => {
+      const track = library[currentIndex];
+      if (!track) return;
+      const key = trackKey(track);
+      const val = lyricsTextarea.value.trim();
+      if (val) {
+        customLyrics[key] = val;
+      } else {
+        delete customLyrics[key];
+      }
+      localStorage.setItem("vibe_custom_lyrics", JSON.stringify(customLyrics));
+      lyricsEditor.classList.remove("open");
+      lyricsScroll.style.display = "flex";
+      loadLyricsForTrack(track);
+    };
 
     function resetExitBtn() {
       exitArmed = false;
@@ -925,6 +1238,7 @@
       }
       applyTrackWallpaper(track);
       updateLikeUi();
+      loadLyricsForTrack(track);
 
       const src = getTrackSrc(track);
       audio.pause();
@@ -1083,6 +1397,7 @@
     seek.oninput = () => {
       audio.currentTime = Number(seek.value);
       setSliderFill(seek);
+      syncLyricToTime(audio.currentTime);
     };
 
     audio.onplay = () => { playBtn.textContent = "❚❚"; statusEl.textContent = ""; renderPlaylist(); };
@@ -1101,6 +1416,7 @@
         seek.value = audio.currentTime;
         setSliderFill(seek);
       }
+      syncLyricToTime(audio.currentTime);
     };
 
     function loop(now) {
