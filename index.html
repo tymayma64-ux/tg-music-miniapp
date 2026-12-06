@@ -140,14 +140,14 @@
       backdrop-filter: blur(8px);
     }
 
-    /* Окно текста в 3 строки с чёткой центральной строкой */
+    /* Окно текста: чёткая активная строка чуть ниже середины */
     .lyrics-box {
       position: relative;
       z-index: 3;
       margin: auto 0;
       padding: 10px 13px;
       border-radius: 18px;
-      background: rgba(8, 10, 18, 0.86);
+      background: rgba(8, 10, 18, 0.88);
       backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       display: none;
@@ -178,16 +178,16 @@
       border-color: var(--accent);
     }
     .lyrics-viewport {
-      height: 104px;
+      height: 110px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
       gap: 6px;
-      padding: 36px 6px;
-      scroll-behavior: smooth;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 16%, #000 32%, #000 68%, rgba(0,0,0,0.65) 84%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 16%, #000 32%, #000 68%, rgba(0,0,0,0.65) 84%, transparent 100%);
+      padding: 46px 6px 28px;
+      scroll-behavior: auto;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.72) 14%, #000 28%, #000 82%, rgba(0,0,0,0.6) 94%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.72) 14%, #000 28%, #000 82%, rgba(0,0,0,0.6) 94%, transparent 100%);
     }
     .lyrics-viewport::-webkit-scrollbar { display: none; }
     .lyric-line {
@@ -195,9 +195,9 @@
       line-height: 20px;
       min-height: 20px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.38);
+      color: rgba(255, 255, 255, 0.36);
       text-align: center;
-      transition: color 0.18s ease, transform 0.18s ease, font-size 0.18s ease;
+      transition: color 0.1s ease, transform 0.1s ease, font-size 0.1s ease;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -207,7 +207,7 @@
       line-height: 22px;
       min-height: 22px;
       text-shadow: 0 0 12px rgba(255, 77, 141, 0.55);
-      transform: scale(1.03);
+      transform: scale(1.02);
     }
     .lyric-plain {
       font-size: 13px;
@@ -908,20 +908,20 @@
       haptic("light");
       audio.currentTime = 0;
       setSliderFill(seek);
-      syncLyricToTime(0);
+      syncLyricToTime(0, true);
     };
 
     back10Btn.onclick = () => {
       haptic("light");
       audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
-      syncLyricToTime(audio.currentTime);
+      syncLyricToTime(audio.currentTime, true);
     };
 
     fwd10Btn.onclick = () => {
       haptic("light");
       const maxD = isFinite(audio.duration) ? audio.duration : Infinity;
       audio.currentTime = Math.min(maxD, (audio.currentTime || 0) + 10);
-      syncLyricToTime(audio.currentTime);
+      syncLyricToTime(audio.currentTime, true);
     };
 
     rouletteBtn.onclick = () => {
@@ -1085,11 +1085,12 @@
           div.textContent = line.text;
           div.onclick = () => {
             audio.currentTime = line.time;
+            syncLyricToTime(line.time, true);
             if (audio.paused) audio.play().catch(() => {});
           };
           lyricsScroll.appendChild(div);
         });
-        requestAnimationFrame(() => syncLyricToTime(audio.currentTime || 0, true));
+        syncLyricToTime(audio.currentTime || 0, true);
       } else if (plainText.trim()) {
         const div = document.createElement("div");
         div.className = "lyric-plain";
@@ -1100,13 +1101,11 @@
       }
     }
 
-    function centerActiveLyric(el, instant = false) {
+    function positionLyricSlightlyBelowCenter(el) {
       if (!el || !lyricsScroll) return;
-      const centerTarget = el.offsetTop + el.offsetHeight / 2 - lyricsScroll.clientHeight / 2;
-      lyricsScroll.scrollTo({
-        top: Math.max(0, centerTarget),
-        behavior: instant ? "auto" : "smooth"
-      });
+      const anchorY = lyricsScroll.clientHeight * 0.62;
+      const targetTop = el.offsetTop + el.offsetHeight / 2 - anchorY;
+      lyricsScroll.scrollTop = Math.max(0, targetTop);
     }
 
     function syncLyricToTime(sec, forceCenter = false) {
@@ -1126,9 +1125,9 @@
 
         if (autoScrollLyrics) {
           if (idx >= 0 && els[idx]) {
-            requestAnimationFrame(() => centerActiveLyric(els[idx], forceCenter));
+            positionLyricSlightlyBelowCenter(els[idx]);
           } else {
-            lyricsScroll.scrollTo({ top: 0, behavior: instantOrSmooth(forceCenter) });
+            lyricsScroll.scrollTop = 0;
           }
         }
       } else if (plainText.trim() && autoScrollLyrics && audio.duration > 0) {
@@ -1136,10 +1135,6 @@
         const maxScroll = Math.max(0, lyricsScroll.scrollHeight - lyricsScroll.clientHeight);
         lyricsScroll.scrollTop = maxScroll * ratio;
       }
-    }
-
-    function instantOrSmooth(instant) {
-      return instant ? "auto" : "smooth";
     }
 
     autoScrollBtn.onclick = () => {
@@ -1250,7 +1245,7 @@
       lyricsToggleBtn.classList.toggle("active", open);
       if (open) {
         activeLyricIdx = -1;
-        requestAnimationFrame(() => syncLyricToTime(audio.currentTime || 0, true));
+        syncLyricToTime(audio.currentTime || 0, true);
       }
     }
 
