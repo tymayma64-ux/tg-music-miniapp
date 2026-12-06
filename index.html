@@ -2,145 +2,677 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Music Player</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VibeMusic Studio</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --accent: #ff4d8d;
+      --accent2: #7c5cff;
+      --bg: #080a12;
+      --panel: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.09);
+    }
     body {
-      margin: 0;
-      padding: 20px;
-      font-family: sans-serif;
-      background: #10121a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: #fff;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-    }
-    .card {
-      background: #1b2030;
-      padding: 20px;
-      border-radius: 16px;
-    }
-    .title { font-size: 22px; font-weight: 700; }
-    .artist { font-size: 14px; opacity: 0.75; margin-top: 4px; }
-    .msg { font-size: 13px; color: #ff8fb8; margin-top: 8px; min-height: 18px; }
-    button {
-      width: 100%;
       padding: 14px;
-      font-size: 16px;
-      font-weight: 700;
-      border: 0;
-      border-radius: 12px;
-      background: #ff4d8d;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .greeting { font-size: 13px; opacity: 0.8; font-weight: 600; }
+    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .pill-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
       color: #fff;
+      font-size: 12px;
       cursor: pointer;
     }
-    input[type="range"] { width: 100%; }
-    .row { display: flex; justify-content: space-between; font-size: 13px; }
+    .pill-btn:active { transform: scale(0.97); }
+
+    .stage {
+      position: relative;
+      height: 250px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #111526;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+    .wallpaper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+      filter: blur(2px) saturate(1.25);
+      display: none;
+      z-index: 0;
+    }
+    .wallpaper.visible { display: block; }
+    canvas#fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .stage-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .vibe-tag {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(9, 11, 20, 0.68);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(8px);
+    }
+
+    .speakers-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .speaker {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: rgba(12, 15, 26, 0.72);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.06s ease-out, box-shadow 0.08s ease-out;
+    }
+    .cone {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2b314d, #0d101b 72%);
+      border: 2px solid rgba(255,255,255,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.05s ease-out;
+    }
+    .cap {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 12px rgba(255, 77, 141, 0.6);
+    }
+    .wave-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 24px;
+      border: 2px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .meta-box {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(9, 11, 20, 0.68);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .title { font-size: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist { font-size: 13px; opacity: 0.75; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status { font-size: 12px; color: #ff94bc; margin-top: 5px; min-height: 16px; }
+
+    .vibe-picker {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .vibe-chip {
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: #fff;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .vibe-chip.active {
+      background: rgba(255, 77, 141, 0.24);
+      border-color: var(--accent);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .time { font-size: 12px; opacity: 0.72; min-width: 36px; text-align: center; }
+
+    /* Красивый кастомный слайдер */
+    input[type="range"].slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) var(--pct, 0%), rgba(255,255,255,0.14) var(--pct, 0%));
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
+
+    .vol-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 2px;
+    }
+    .vol-icon { font-size: 15px; opacity: 0.85; user-select: none; }
+    .vol-val { font-size: 12px; min-width: 38px; text-align: right; opacity: 0.8; font-variant-numeric: tabular-nums; }
+
+    .play-btn {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 15px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 77, 141, 0.28);
+    }
+    .play-btn:active { transform: scale(0.99); }
+
+    .playlist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+    .track-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+    .track-btn.active {
+      border-color: var(--accent);
+      background: rgba(255, 77, 141, 0.16);
+    }
+    .t-name { font-size: 14px; font-weight: 600; }
+    .t-sub { font-size: 12px; opacity: 0.65; margin-top: 2px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="title" id="title">Нет трека</div>
-    <div class="artist" id="artist"></div>
-    <div class="msg" id="msg"></div>
-  </div>
-
-  <div class="card">
-    <div class="row">
-      <span id="cur">0:00</span>
-      <span id="dur">0:00</span>
+  <div class="topbar">
+    <span class="greeting" id="greeting">VibeMusic</span>
+    <div class="top-actions">
+      <button class="pill-btn" id="wallBtn">Обои</button>
+      <button class="pill-btn" id="clearWallBtn">Убрать</button>
+      <input type="file" id="wallInput" accept="image/*" hidden />
     </div>
-    <input type="range" id="seek" value="0" min="0" max="100" step="0.1" />
   </div>
 
-  <button id="playBtn">Play</button>
-  <audio id="audio"></audio>
+  <div class="stage">
+    <img id="wallpaper" class="wallpaper" alt="" />
+    <canvas id="fxCanvas"></canvas>
+
+    <div class="stage-top">
+      <span class="vibe-tag" id="vibeBadge">Вайб: авто</span>
+      <span class="vibe-tag" id="bassBadge">Бас: 0%</span>
+    </div>
+
+    <div class="speakers-row">
+      <div class="speaker" id="spkL">
+        <div class="wave-ring" id="ringL"></div>
+        <div class="cone" id="coneL"><div class="cap"></div></div>
+      </div>
+
+      <div class="meta-box">
+        <div class="title" id="title">Выбери трек</div>
+        <div class="artist" id="artist">Перешли аудио в бота</div>
+        <div class="status" id="status"></div>
+      </div>
+
+      <div class="speaker" id="spkR">
+        <div class="wave-ring" id="ringR"></div>
+        <div class="cone" id="coneR"><div class="cap"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vibe-picker" id="vibePicker"></div>
+
+  <div class="panel">
+    <div class="row">
+      <span class="time" id="cur">0:00</span>
+      <input type="range" class="slider" id="seek" value="0" min="0" max="100" step="0.1" />
+      <span class="time" id="dur">0:00</span>
+    </div>
+
+    <div class="vol-box">
+      <span class="vol-icon">🔉</span>
+      <input type="range" class="slider" id="vol" value="85" min="0" max="100" step="1" />
+      <span class="vol-icon">🔊</span>
+      <span class="vol-val" id="volVal">85%</span>
+    </div>
+
+    <button class="play-btn" id="playBtn">Play</button>
+  </div>
+
+  <div class="playlist" id="playlist"></div>
+  <audio id="audio" preload="metadata"></audio>
 
   <script>
-    if (window.Telegram?.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const name = tg.initDataUnsafe?.user?.first_name;
+      if (name) document.getElementById("greeting").textContent = `Привет, ${name}`;
     }
+
+    const VIBES = {
+      neon: { name: "Неон", accent: "#ff4d8d", accent2: "#7c5cff", bg1: "#140d29", bg2: "#281140" },
+      night: { name: "Ночь", accent: "#ff9ebb", accent2: "#5a3d8a", bg1: "#160e2e", bg2: "#2b1338" },
+      rain: { name: "Дождь", accent: "#60a5fa", accent2: "#2563eb", bg1: "#091220", bg2: "#10243e" },
+      phonk: { name: "Фонк / Бас", accent: "#ff2e55", accent2: "#ff8a00", bg1: "#1a080e", bg2: "#330d16" },
+      chill: { name: "Чилл", accent: "#34d399", accent2: "#2dd4bf", bg1: "#081b1a", bg2: "#0e2f2d" }
+    };
 
     const audio = document.getElementById("audio");
     const playBtn = document.getElementById("playBtn");
     const seek = document.getElementById("seek");
+    const vol = document.getElementById("vol");
+    const volVal = document.getElementById("volVal");
     const cur = document.getElementById("cur");
     const dur = document.getElementById("dur");
     const titleEl = document.getElementById("title");
     const artistEl = document.getElementById("artist");
-    const msgEl = document.getElementById("msg");
+    const statusEl = document.getElementById("status");
+    const vibeBadge = document.getElementById("vibeBadge");
+    const bassBadge = document.getElementById("bassBadge");
+    const vibePicker = document.getElementById("vibePicker");
+    const playlistEl = document.getElementById("playlist");
+    const wallBtn = document.getElementById("wallBtn");
+    const clearWallBtn = document.getElementById("clearWallBtn");
+    const wallInput = document.getElementById("wallInput");
+    const wallpaper = document.getElementById("wallpaper");
+    const fxCanvas = document.getElementById("fxCanvas");
+    const ctx = fxCanvas.getContext("2d");
 
-    function fmt(s) {
-      if (!isFinite(s) || s < 0) return "0:00";
-      const m = Math.floor(s / 60);
-      const sec = Math.floor(s % 60);
-      return m + ":" + (sec < 10 ? "0" : "") + sec;
+    const spkL = document.getElementById("spkL");
+    const spkR = document.getElementById("spkR");
+    const coneL = document.getElementById("coneL");
+    const coneR = document.getElementById("coneR");
+    const ringL = document.getElementById("ringL");
+    const ringR = document.getElementById("ringR");
+
+    let activeVibe = "neon";
+    let manualVibe = false;
+    let library = [];
+    let currentTrack = null;
+    let apiBase = "";
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+
+    const particles = Array.from({ length: 32 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 2 + Math.random() * 4,
+      v: 0.003 + Math.random() * 0.008
+    }));
+
+    function setSliderFill(el) {
+      const min = Number(el.min || 0);
+      const max = Number(el.max || 100);
+      const val = Number(el.value || 0);
+      const pct = ((val - min) / (max - min || 1)) * 100;
+      el.style.setProperty("--pct", `${pct}%`);
+    }
+
+    // «Встроенный ИИ» подбора вайба по тексту трека и исполнителя
+    function detectSmartVibe(title = "", artist = "") {
+      const s = `${title} ${artist}`.toLowerCase();
+      if (/phonk|drift|bass|hard|агресс|фонк|дрифт|бас|club|клуб/.test(s)) return "phonk";
+      if (/rain|sad|дождь|груст|ночь|night|лун|тиш|ballad|баллад/.test(s)) return "night";
+      if (/lofi|chill|relax|dream|space|космос|чилл|облак/.test(s)) return "chill";
+      if (/water|ocean|storm|шторм|море|ливень/.test(s)) return "rain";
+      return "neon";
+    }
+
+    function applyVibe(key, isManual = false, autoLabel = "авто") {
+      if (!VIBES[key]) key = "neon";
+      activeVibe = key;
+      manualVibe = isManual;
+      const v = VIBES[key];
+      document.documentElement.style.setProperty("--accent", v.accent);
+      document.documentElement.style.setProperty("--accent2", v.accent2);
+      vibeBadge.textContent = isManual ? `Вайб: ${v.name}` : `ИИ-вайб: ${v.name} (${autoLabel})`;
+      setSliderFill(seek);
+      setSliderFill(vol);
+      renderVibePicker();
+    }
+
+    function renderVibePicker() {
+      vibePicker.innerHTML = "";
+      Object.entries(VIBES).forEach(([key, v]) => {
+        const b = document.createElement("button");
+        b.className = "vibe-chip" + (activeVibe === key ? " active" : "");
+        b.textContent = v.name;
+        b.onclick = () => applyVibe(key, true);
+        vibePicker.appendChild(b);
+      });
+    }
+
+    function loadWallpaper() {
+      const saved = localStorage.getItem("vibe_wallpaper");
+      if (saved) {
+        wallpaper.src = saved;
+        wallpaper.classList.add("visible");
+      } else {
+        wallpaper.removeAttribute("src");
+        wallpaper.classList.remove("visible");
+      }
+    }
+
+    wallBtn.onclick = () => wallInput.click();
+    clearWallBtn.onclick = () => {
+      localStorage.removeItem("vibe_wallpaper");
+      loadWallpaper();
+    };
+    wallInput.onchange = () => {
+      const file = wallInput.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem("vibe_wallpaper", String(reader.result));
+          loadWallpaper();
+        } catch (e) {
+          statusEl.textContent = "Картинка слишком большая для памяти";
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function setupAnalyser() {
+      if (audioCtx || !window.AudioContext) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        const src = audioCtx.createMediaElementSource(audio);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        src.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      } catch (e) {
+        analyser = null;
+      }
+    }
+
+    function getBassLevel(nowMs) {
+      if (audio.paused) return 0;
+      const volumeFactor = audio.volume;
+      if (analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        let sum = 0;
+        const bins = 12;
+        for (let i = 0; i < bins; i++) sum += freqData[i];
+        const avg = (sum / (bins * 255)) * volumeFactor;
+        if (avg > 0.02) return Math.min(1, avg * 1.45);
+      }
+      // Плавный ритмичный фолбэк, если поток пришёл без CORS-доступа к сэмплам
+      const bpmBeat = Math.pow(Math.max(0, Math.sin(nowMs * 0.0085)), 3);
+      const subWave = 0.5 + 0.5 * Math.cos(nowMs * 0.004);
+      return Math.min(1, (0.22 + bpmBeat * 0.65 * subWave) * (0.35 + 0.65 * volumeFactor));
+    }
+
+    function fmt(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function selectTrack(track, autoplay = true) {
+      if (!track) return;
+      currentTrack = track;
+      titleEl.textContent = track.title || "Без названия";
+      artistEl.textContent = track.artist || "";
+      statusEl.textContent = "";
+
+      if (!manualVibe) {
+        const smart = detectSmartVibe(track.title, track.artist);
+        applyVibe(smart, false, "авто");
+      }
+
+      const src = track.audioUrl || (apiBase && track.file_id ? `${apiBase}/stream/${track.file_id}` : "");
+      audio.pause();
+      audio.src = src;
+      audio.load();
+      renderPlaylist();
+
+      if (autoplay && src) {
+        setupAnalyser();
+        if (audioCtx?.state === "suspended") audioCtx.resume().catch(() => {});
+        audio.play().catch(() => {
+          statusEl.textContent = "Нажми Play для запуска";
+        });
+      }
+    }
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = "";
+      library.forEach((t) => {
+        const id = t.id || t.file_id;
+        const curId = currentTrack?.id || currentTrack?.file_id;
+        const btn = document.createElement("button");
+        btn.className = "track-btn" + (id === curId ? " active" : "");
+        btn.innerHTML = `
+          <div>
+            <div class="t-name">${t.title}</div>
+            <div class="t-sub">${t.artist}</div>
+          </div>
+          <span>▶</span>
+        `;
+        btn.onclick = () => selectTrack(t, true);
+        playlistEl.appendChild(btn);
+      });
     }
 
     async function init() {
+      loadWallpaper();
+      audio.volume = Number(vol.value) / 100;
+      setSliderFill(vol);
+      setSliderFill(seek);
+      applyVibe("neon", false, "авто");
+
       const p = new URLSearchParams(window.location.search);
+      apiBase = (p.get("api") || "").replace(/\/$/, "");
       const qAudio = p.get("audio");
       const qTitle = p.get("title");
       const qArtist = p.get("artist");
-      const qId = p.get("id") || p.get("track");
+      const qId = p.get("id");
 
-      if (qAudio) {
-        titleEl.textContent = qTitle || "Трек из поиска";
-        artistEl.textContent = qArtist || "";
-        audio.src = qAudio;
-        audio.load();
-        audio.play().catch(() => {
-          msgEl.textContent = "Нажми Play";
-        });
-        return;
+      if (qAudio && qTitle) {
+        selectTrack({ id: qId, title: qTitle, artist: qArtist, audioUrl: qAudio }, true);
+      }
+
+      if (apiBase) {
+        try {
+          const res = await fetch(`${apiBase}/library`);
+          const list = await res.json();
+          if (Array.isArray(list) && list.length) {
+            library = list;
+            renderPlaylist();
+            if (!qAudio) selectTrack(library[0], false);
+            return;
+          }
+        } catch (e) {}
       }
 
       try {
         const res = await fetch("./tracks.json?v=" + Date.now());
-        const list = await res.json();
-        const item = list.find(x => x.id === qId) || list[0];
-        if (!item) {
-          titleEl.textContent = "Список треков пуст";
-          return;
-        }
-        titleEl.textContent = item.title || "Без названия";
-        artistEl.textContent = item.artist || "";
-        audio.src = item.audioUrl || "";
-        audio.load();
-      } catch (e) {
-        titleEl.textContent = "Ошибка чтения tracks.json";
-      }
+        library = await res.json();
+        renderPlaylist();
+        if (!qAudio && library.length) selectTrack(library[0], false);
+      } catch (e) {}
     }
 
     playBtn.onclick = () => {
       if (!audio.src) {
-        msgEl.textContent = "Нет ссылки на аудио";
+        statusEl.textContent = "Нет ссылки на аудио";
         return;
       }
+      setupAnalyser();
+      if (audioCtx?.state === "suspended") audioCtx.resume().catch(() => {});
       if (audio.paused) {
-        audio.play().catch(err => {
-          msgEl.textContent = "Ошибка звука: " + err.message;
+        audio.play().catch(() => {
+          statusEl.textContent = "Не удалось запустить звук";
         });
       } else {
         audio.pause();
       }
     };
 
-    audio.onplay = () => { playBtn.textContent = "Pause"; msgEl.textContent = ""; };
+    vol.oninput = () => {
+      const v = Number(vol.value);
+      audio.volume = v / 100;
+      volVal.textContent = `${v}%`;
+      setSliderFill(vol);
+    };
+
+    seek.oninput = () => {
+      audio.currentTime = Number(seek.value);
+      setSliderFill(seek);
+    };
+
+    audio.onplay = () => { playBtn.textContent = "Pause"; statusEl.textContent = ""; };
     audio.onpause = () => { playBtn.textContent = "Play"; };
-    audio.onerror = () => { msgEl.textContent = "Не удалось загрузить аудиофайл"; };
+    audio.onerror = () => { playBtn.textContent = "Play"; statusEl.textContent = "Ошибка загрузки аудио"; };
     audio.onloadedmetadata = () => {
       dur.textContent = fmt(audio.duration);
       seek.max = audio.duration || 100;
     };
     audio.ontimeupdate = () => {
       cur.textContent = fmt(audio.currentTime);
-      if (audio.duration) seek.value = audio.currentTime;
+      if (audio.duration) {
+        seek.value = audio.currentTime;
+        setSliderFill(seek);
+      }
     };
-    seek.oninput = () => { audio.currentTime = Number(seek.value); };
 
+    function loop(now) {
+      const rect = fxCanvas.getBoundingClientRect();
+      if (fxCanvas.width !== rect.width || fxCanvas.height !== rect.height) {
+        fxCanvas.width = rect.width;
+        fxCanvas.height = rect.height;
+      }
+      const w = fxCanvas.width;
+      const h = fxCanvas.height;
+      const bass = getBassLevel(now);
+      const pct = Math.round(bass * 100);
+      bassBadge.textContent = `Бас: ${pct}%`;
+
+      // Анимация динамиков от баса
+      const boxScale = 1 + bass * 0.09;
+      const coneScale = 1 + bass * 0.22;
+      spkL.style.transform = `scale(${boxScale})`;
+      spkR.style.transform = `scale(${boxScale})`;
+      coneL.style.transform = `scale(${coneScale})`;
+      coneR.style.transform = `scale(${coneScale})`;
+      ringL.style.opacity = String(bass * 0.85);
+      ringR.style.opacity = String(bass * 0.85);
+      ringL.style.transform = `scale(${1 + bass * 0.25})`;
+      ringR.style.transform = `scale(${1 + bass * 0.25})`;
+
+      // Фоновые волны / частицы
+      const v = VIBES[activeVibe] || VIBES.neon;
+      ctx.clearRect(0, 0, w, h);
+      if (!wallpaper.classList.contains("visible")) {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, v.bg1);
+        g.addColorStop(1, v.bg2);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      ctx.fillStyle = v.accent;
+      ctx.globalAlpha = 0.22 + bass * 0.45;
+      particles.forEach((p) => {
+        p.y = (p.y + p.v * (0.6 + bass * 2.2)) % 1;
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, p.r * (0.85 + bass * 0.65), 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
     init();
   </script>
 </body>
