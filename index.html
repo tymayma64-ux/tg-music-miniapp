@@ -16,6 +16,7 @@
       --bg: #080a12;
       --panel: rgba(255, 255, 255, 0.055);
       --border: rgba(255, 255, 255, 0.1);
+      --beat: 0;
     }
     body {
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -51,18 +52,22 @@
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
-      padding: 2px 2px;
+      padding: 2px 4px;
     }
     .brand-title {
       font-family: "Syne", sans-serif;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.03em;
-      background: linear-gradient(95deg, #ffffff 10%, var(--accent) 58%, var(--accent2) 100%);
+      background: linear-gradient(105deg, #ffffff 0%, var(--accent) 52%, var(--accent2) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 2px 12px rgba(255, 77, 141, 0.28));
+      transform: scale(calc(1 + var(--beat) * 0.035));
+      filter:
+        drop-shadow(0 0 calc(8px + var(--beat) * 14px) color-mix(in srgb, var(--accent) 68%, transparent))
+        drop-shadow(0 0 calc(16px + var(--beat) * 18px) color-mix(in srgb, var(--accent2) 45%, transparent));
+      transition: background 0.25s ease;
     }
     .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .pill-btn {
@@ -521,7 +526,7 @@
   <canvas id="snowCanvas"></canvas>
 
   <div class="topbar">
-    <span class="brand-title">Vibe Music</span>
+    <span class="brand-title" id="brandTitle">Vibe Music</span>
     <div class="top-actions">
       <button class="pill-btn" id="eqToggleBtn">EQ</button>
       <button class="pill-btn" id="wallBtn">Обои</button>
@@ -1100,6 +1105,7 @@
     audio.onloadedmetadata = () => { dur.textContent = fmt(audio.duration); seek.max = audio.duration || 100; };
     audio.ontimeupdate = () => { cur.textContent = fmt(audio.currentTime); if (audio.duration) { seek.value = audio.currentTime; setSliderFill(seek); } };
 
+    let smoothBeat = 0;
     function loop(now) {
       const rect = fxCanvas.getBoundingClientRect();
       if (fxCanvas.width !== rect.width || fxCanvas.height !== rect.height) { fxCanvas.width = rect.width; fxCanvas.height = rect.height; }
@@ -1114,6 +1120,8 @@
         if (avg > 0.01) { bassEnergy = Math.min(1, avg * 1.45); hasRealFreq = true; }
       }
       const pulse = !audio.paused ? (hasRealFreq ? bassEnergy : 0.25 + 0.6 * Math.pow(Math.max(0, Math.sin(now * 0.0085)), 3)) : 0;
+      smoothBeat += (pulse - smoothBeat) * 0.22;
+      document.documentElement.style.setProperty("--beat", smoothBeat.toFixed(3));
 
       const v = VIBES[activeVibe] || VIBES.neon;
       ctx.clearRect(0, 0, w, h);
