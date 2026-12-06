@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VibeMusic Studio</title>
+  <title>VibeMusic</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -36,7 +36,7 @@
       z-index: 15;
     }
 
-    .topbar, .stage, .vibe-picker, .panel, .dock {
+    .topbar, .main-row, .vibe-picker, .dock {
       position: relative;
       z-index: 2;
     }
@@ -60,12 +60,20 @@
     }
     .pill-btn:active { transform: scale(0.97); }
 
+    /* Основной ряд: сцена слева + боковой регулятор громкости справа как у телефона */
+    .main-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      flex: 1;
+      min-height: 360px;
+    }
+
     .stage {
       position: relative;
-      width: 100%;
-      min-height: 295px;
       flex: 1;
-      border-radius: 24px;
+      min-width: 0;
+      border-radius: 26px;
       overflow: hidden;
       background: #111526;
       border: 1px solid var(--border);
@@ -81,7 +89,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.38;
+      opacity: 0.4;
       filter: blur(1px) saturate(1.25);
       display: none;
       z-index: 0;
@@ -94,6 +102,7 @@
       height: 100%;
       z-index: 1;
     }
+
     .stage-top {
       position: relative;
       z-index: 2;
@@ -111,92 +120,47 @@
       backdrop-filter: blur(8px);
     }
 
-    .stage-center {
+    /* Название чуть ниже + время + кнопки управления прямо на сцене */
+    .stage-body {
       position: relative;
       z-index: 2;
+      margin-top: 28px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      margin: auto 0;
-    }
-
-    .speakers-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       gap: 12px;
-      padding: 0 4px;
-    }
-    .speaker {
-      width: 72px;
-      height: 72px;
-      flex-shrink: 0;
+      padding: 16px 14px;
       border-radius: 22px;
-      background: rgba(12, 15, 26, 0.78);
-      border: 1px solid rgba(255,255,255,0.16);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      transition: transform 0.06s ease-out;
-    }
-    .cone {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #2b314d, #0d101b 72%);
-      border: 2px solid rgba(255,255,255,0.24);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.05s ease-out;
-    }
-    .cap {
-      width: 17px;
-      height: 17px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      box-shadow: 0 0 14px rgba(255, 77, 141, 0.65);
-    }
-    .wave-ring {
-      position: absolute;
-      inset: -6px;
-      border-radius: 26px;
-      border: 2px solid var(--accent);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .meta-box {
-      width: 100%;
-      text-align: center;
-      padding: 14px 16px;
-      border-radius: 20px;
-      background: rgba(9, 11, 20, 0.78);
+      background: rgba(9, 11, 20, 0.72);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255,255,255,0.12);
     }
     .meta-head {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 8px;
     }
+    .title-wrap { min-width: 0; flex: 1; }
     .title {
       font-size: 19px;
       font-weight: 700;
       line-height: 1.25;
       word-break: break-word;
     }
+    .artist {
+      font-size: 13px;
+      opacity: 0.76;
+      margin-top: 3px;
+      word-break: break-word;
+    }
     .like-btn {
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 999px;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       flex-shrink: 0;
-      font-size: 15px;
+      font-size: 16px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -206,8 +170,137 @@
       background: rgba(255, 77, 141, 0.25);
       border-color: var(--accent);
     }
-    .artist { font-size: 13px; opacity: 0.78; margin-top: 4px; word-break: break-word; }
-    .status { font-size: 12px; color: #ff94bc; margin-top: 4px; min-height: 16px; }
+    .status { font-size: 12px; color: #ff94bc; min-height: 15px; }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .time {
+      font-size: 12px;
+      opacity: 0.8;
+      min-width: 34px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"].h-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) var(--pct, 0%), rgba(255,255,255,0.16) var(--pct, 0%));
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].h-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
+
+    .stage-transport {
+      display: grid;
+      grid-template-columns: 40px 48px 1fr 48px 40px;
+      gap: 7px;
+      align-items: center;
+      margin-top: 2px;
+    }
+    .s-btn {
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s-btn:active { transform: scale(0.96); }
+    .s-btn.active {
+      background: rgba(255, 77, 141, 0.28);
+      border-color: var(--accent);
+      color: #ff9ec2;
+    }
+    .s-play {
+      height: 44px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(255, 77, 141, 0.35);
+    }
+    .s-play:active { transform: scale(0.97); }
+
+    /* Боковой вертикальный регулятор громкости справа как у телефона */
+    .side-vol {
+      width: 46px;
+      flex-shrink: 0;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+    }
+    .vol-pct {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+    .v-track-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 160px;
+    }
+    input[type="range"].v-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 160px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) var(--pct, 100%), rgba(255,255,255,0.16) var(--pct, 100%));
+      transform: rotate(-90deg);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].v-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
 
     .vibe-picker {
       display: flex;
@@ -228,81 +321,6 @@
     .vibe-chip.active {
       background: rgba(255, 77, 141, 0.24);
       border-color: var(--accent);
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 13px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      backdrop-filter: blur(8px);
-    }
-    .row { display: flex; align-items: center; gap: 10px; }
-    .time { font-size: 12px; opacity: 0.72; min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
-
-    input[type="range"].slider {
-      -webkit-appearance: none;
-      appearance: none;
-      flex: 1;
-      height: 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent) var(--pct, 0%), rgba(255,255,255,0.14) var(--pct, 0%));
-      outline: none;
-      cursor: pointer;
-    }
-    input[type="range"].slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #fff;
-      border: 3px solid var(--accent);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
-      cursor: pointer;
-    }
-
-    .vol-box { display: flex; align-items: center; gap: 10px; }
-    .vol-icon { font-size: 15px; opacity: 0.85; user-select: none; }
-    .vol-val { font-size: 12px; min-width: 38px; text-align: right; opacity: 0.8; font-variant-numeric: tabular-nums; }
-
-    .transport {
-      display: grid;
-      grid-template-columns: 44px 52px 1fr 52px 44px;
-      gap: 8px;
-      align-items: center;
-    }
-    .mode-btn, .step-btn {
-      height: 46px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.08);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: rgba(255, 77, 141, 0.24);
-      border-color: var(--accent);
-      color: #ff9ec2;
-    }
-    .play-btn {
-      height: 46px;
-      border: 0;
-      border-radius: 14px;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      color: #fff;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(255, 77, 141, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .dock {
@@ -361,7 +379,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      max-height: 80vh;
+      max-height: 82vh;
       z-index: 35;
       background: #101424;
       border-top-left-radius: 24px;
@@ -423,6 +441,7 @@
       gap: 8px;
       overflow-y: auto;
     }
+
     .track-card {
       display: flex;
       align-items: center;
@@ -458,14 +477,47 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    /* Подсветка вайбов в шторке */
     .vibe-mini {
       font-size: 10px;
-      padding: 2px 7px;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.1);
-      color: #e2e8f0;
       flex-shrink: 0;
+      border: 1px solid transparent;
     }
+    .vibe-neon {
+      background: rgba(255, 77, 141, 0.22);
+      border-color: rgba(255, 77, 141, 0.55);
+      color: #ff9ec2;
+      box-shadow: 0 0 10px rgba(255, 77, 141, 0.25);
+    }
+    .vibe-night {
+      background: rgba(167, 139, 250, 0.22);
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #ddd6fe;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+    }
+    .vibe-rain {
+      background: rgba(96, 165, 250, 0.22);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #bfdbfe;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.25);
+    }
+    .vibe-phonk {
+      background: rgba(255, 88, 28, 0.24);
+      border-color: rgba(255, 88, 28, 0.6);
+      color: #fed7aa;
+      box-shadow: 0 0 10px rgba(255, 46, 85, 0.3);
+    }
+    .vibe-chill {
+      background: rgba(52, 211, 153, 0.22);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+    }
+
     .track-line2 {
       display: flex;
       align-items: center;
@@ -519,63 +571,52 @@
     </div>
   </div>
 
-  <div class="stage">
-    <img id="wallpaper" class="wallpaper" alt="" />
-    <canvas id="fxCanvas"></canvas>
+  <div class="main-row">
+    <div class="stage">
+      <img id="wallpaper" class="wallpaper" alt="" />
+      <canvas id="fxCanvas"></canvas>
 
-    <div class="stage-top">
-      <span class="vibe-tag" id="vibeBadge">Вайб: авто</span>
-      <span class="vibe-tag" id="bassBadge">Бас: 0%</span>
-    </div>
-
-    <div class="stage-center">
-      <div class="speakers-row">
-        <div class="speaker" id="spkL">
-          <div class="wave-ring" id="ringL"></div>
-          <div class="cone" id="coneL"><div class="cap"></div></div>
-        </div>
-
-        <div class="speaker" id="spkR">
-          <div class="wave-ring" id="ringR"></div>
-          <div class="cone" id="coneR"><div class="cap"></div></div>
-        </div>
+      <div class="stage-top">
+        <span class="vibe-tag" id="vibeBadge">Вайб: авто</span>
       </div>
 
-      <div class="meta-box">
+      <div class="stage-body">
         <div class="meta-head">
-          <div class="title" id="title">Выбери трек</div>
+          <div class="title-wrap">
+            <div class="title" id="title">Выбери трек</div>
+            <div class="artist" id="artist">Перешли аудио в бота</div>
+          </div>
           <button class="like-btn" id="likeBtn" title="В избранное">🤍</button>
         </div>
-        <div class="artist" id="artist">Перешли аудио в бота</div>
+
         <div class="status" id="status"></div>
+
+        <div class="time-row">
+          <span class="time" id="cur">0:00</span>
+          <input type="range" class="h-slider" id="seek" value="0" min="0" max="100" step="0.1" />
+          <span class="time" id="dur">0:00</span>
+        </div>
+
+        <div class="stage-transport">
+          <button class="s-btn" id="shuffleBtn" title="Перемешать">🔀</button>
+          <button class="s-btn" id="prevBtn" title="Предыдущий">⏮</button>
+          <button class="s-play" id="playBtn" aria-label="Воспроизвести / Пауза">▶</button>
+          <button class="s-btn" id="nextBtn" title="Следующий">⏭</button>
+          <button class="s-btn" id="loopBtn" title="Повтор трека">🔁</button>
+        </div>
       </div>
+    </div>
+
+    <div class="side-vol" title="Громкость">
+      <span>🔊</span>
+      <div class="v-track-wrap">
+        <input type="range" class="v-slider" id="vol" value="100" min="0" max="100" step="1" />
+      </div>
+      <span class="vol-pct" id="volVal">100%</span>
     </div>
   </div>
 
   <div class="vibe-picker" id="vibePicker"></div>
-
-  <div class="panel">
-    <div class="row">
-      <span class="time" id="cur">0:00</span>
-      <input type="range" class="slider" id="seek" value="0" min="0" max="100" step="0.1" />
-      <span class="time" id="dur">0:00</span>
-    </div>
-
-    <div class="vol-box">
-      <span class="vol-icon">🔉</span>
-      <input type="range" class="slider" id="vol" value="100" min="0" max="100" step="1" />
-      <span class="vol-icon">🔊</span>
-      <span class="vol-val" id="volVal">100%</span>
-    </div>
-
-    <div class="transport">
-      <button class="mode-btn" id="shuffleBtn" title="Перемешать">🔀</button>
-      <button class="step-btn" id="prevBtn" title="Предыдущий">⏮</button>
-      <button class="play-btn" id="playBtn" aria-label="Воспроизвести / Пауза">▶</button>
-      <button class="step-btn" id="nextBtn" title="Следующий">⏭</button>
-      <button class="mode-btn" id="loopBtn" title="Повтор трека">🔁</button>
-    </div>
-  </div>
 
   <div class="dock" id="dockBar">
     <div class="dock-left">
@@ -612,9 +653,9 @@
 
     const VIBES = {
       neon: { name: "Неон", accent: "#ff4d8d", accent2: "#7c5cff", bg1: "#140d29", bg2: "#281140" },
-      night: { name: "Ночь", accent: "#ff9ebb", accent2: "#5a3d8a", bg1: "#160e2e", bg2: "#2b1338" },
+      night: { name: "Ночь", accent: "#a78bfa", accent2: "#5a3d8a", bg1: "#160e2e", bg2: "#2b1338" },
       rain: { name: "Дождь", accent: "#60a5fa", accent2: "#2563eb", bg1: "#091220", bg2: "#10243e" },
-      phonk: { name: "Фонк / Бас", accent: "#ff2e55", accent2: "#ff8a00", bg1: "#1a080e", bg2: "#330d16" },
+      phonk: { name: "Фонк / Бас", accent: "#ff4d2e", accent2: "#ff8a00", bg1: "#1a080e", bg2: "#330d16" },
       chill: { name: "Чилл", accent: "#34d399", accent2: "#2dd4bf", bg1: "#081b1a", bg2: "#0e2f2d" }
     };
 
@@ -634,7 +675,6 @@
     const artistEl = document.getElementById("artist");
     const statusEl = document.getElementById("status");
     const vibeBadge = document.getElementById("vibeBadge");
-    const bassBadge = document.getElementById("bassBadge");
     const vibePicker = document.getElementById("vibePicker");
     const playlistEl = document.getElementById("playlist");
     const searchInput = document.getElementById("searchInput");
@@ -658,13 +698,6 @@
     const trackCountEl = document.getElementById("trackCount");
     const dockCurrentEl = document.getElementById("dockCurrent");
 
-    const spkL = document.getElementById("spkL");
-    const spkR = document.getElementById("spkR");
-    const coneL = document.getElementById("coneL");
-    const coneR = document.getElementById("coneR");
-    const ringL = document.getElementById("ringL");
-    const ringR = document.getElementById("ringR");
-
     let activeVibe = "neon";
     let manualVibe = false;
     let library = [];
@@ -677,7 +710,7 @@
     let favorites = JSON.parse(localStorage.getItem("vibe_favorites") || "[]");
     let trackWallpapers = JSON.parse(localStorage.getItem("vibe_track_walls") || "{}");
 
-    const particles = Array.from({ length: 28 }, () => ({
+    const particles = Array.from({ length: 26 }, () => ({
       x: Math.random(),
       y: Math.random(),
       r: 2 + Math.random() * 4,
@@ -771,17 +804,40 @@
       if (dockStartY === null) return;
       const dy = dockStartY - e.changedTouches[0].clientY;
       dockStartY = null;
-      if (dy > 30) openSheet();
+      if (dy > 28) openSheet();
     }, { passive: true });
 
-    let sheetStartY = null;
-    sheetHeader.addEventListener("touchstart", (e) => { sheetStartY = e.touches[0].clientY; }, { passive: true });
-    sheetHeader.addEventListener("touchend", (e) => {
-      if (sheetStartY === null) return;
-      const dy = e.changedTouches[0].clientY - sheetStartY;
-      sheetStartY = null;
-      if (dy > 40) closeSheet();
+    // Свайп вниз по шапке или по списку (когда прокрутка сверху) закрывает шторку
+    let swipeStartY = null;
+    let swipeFromTopList = false;
+
+    function beginSheetSwipe(e, allowList) {
+      swipeStartY = e.touches[0].clientY;
+      swipeFromTopList = allowList && playlistEl.scrollTop <= 2;
+    }
+
+    function endSheetSwipe(e) {
+      if (swipeStartY === null) return;
+      const dy = e.changedTouches[0].clientY - swipeStartY;
+      swipeStartY = null;
+      if (dy > 48 && (!allowListCheck() || swipeFromTopList)) {
+        closeSheet();
+      }
+      swipeFromTopList = false;
+    }
+
+    let allowListCheck = () => false;
+    sheetHeader.addEventListener("touchstart", (e) => {
+      allowListCheck = () => false;
+      beginSheetSwipe(e, false);
     }, { passive: true });
+    sheetHeader.addEventListener("touchend", endSheetSwipe, { passive: true });
+
+    playlistEl.addEventListener("touchstart", (e) => {
+      allowListCheck = () => true;
+      beginSheetSwipe(e, true);
+    }, { passive: true });
+    playlistEl.addEventListener("touchend", endSheetSwipe, { passive: true });
 
     function setSliderFill(el) {
       const min = Number(el.min || 0);
@@ -961,7 +1017,7 @@
           <div class="track-main">
             <div class="track-line1">
               <div class="t-name">${t.title || "Без названия"}</div>
-              <span class="vibe-mini">${vName}</span>
+              <span class="vibe-mini vibe-${vKey}">${vName}</span>
             </div>
             <div class="track-line2">
               <span class="t-artist">${t.artist || "Без исполнителя"}</span>
@@ -1097,19 +1153,9 @@
       const w = fxCanvas.width;
       const h = fxCanvas.height;
 
-      const bass = !audio.paused
-        ? Math.min(1, (0.28 + 0.65 * Math.pow(Math.max(0, Math.sin(now * 0.0085)), 3)) * (0.3 + 0.7 * audio.volume))
+      const pulse = !audio.paused
+        ? Math.min(1, (0.25 + 0.6 * Math.pow(Math.max(0, Math.sin(now * 0.0085)), 3)) * (0.3 + 0.7 * audio.volume))
         : 0;
-
-      bassBadge.textContent = `Бас: ${Math.round(bass * 100)}%`;
-      spkL.style.transform = `scale(${1 + bass * 0.09})`;
-      spkR.style.transform = `scale(${1 + bass * 0.09})`;
-      coneL.style.transform = `scale(${1 + bass * 0.22})`;
-      coneR.style.transform = `scale(${1 + bass * 0.22})`;
-      ringL.style.opacity = String(bass * 0.85);
-      ringR.style.opacity = String(bass * 0.85);
-      ringL.style.transform = `scale(${1 + bass * 0.25})`;
-      ringR.style.transform = `scale(${1 + bass * 0.25})`;
 
       const v = VIBES[activeVibe] || VIBES.neon;
       ctx.clearRect(0, 0, w, h);
@@ -1122,11 +1168,11 @@
       }
 
       ctx.fillStyle = v.accent;
-      ctx.globalAlpha = 0.22 + bass * 0.45;
+      ctx.globalAlpha = 0.2 + pulse * 0.42;
       particles.forEach((p) => {
-        p.y = (p.y + p.v * (0.6 + bass * 2.2)) % 1;
+        p.y = (p.y + p.v * (0.6 + pulse * 2.0)) % 1;
         ctx.beginPath();
-        ctx.arc(p.x * w, p.y * h, p.r * (0.85 + bass * 0.65), 0, Math.PI * 2);
+        ctx.arc(p.x * w, p.y * h, p.r * (0.85 + pulse * 0.6), 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
