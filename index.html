@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+   <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
@@ -58,6 +58,7 @@
     }
     .title { font-size: 20px; font-weight: 700; }
     .artist { font-size: 13px; opacity: 0.75; margin-top: 2px; }
+    .status-note { font-size: 12px; color: #ff8fb8; margin-top: 6px; min-height: 16px; }
 
     .lyrics-box {
       flex: 1;
@@ -150,6 +151,7 @@
     <div class="track-meta">
       <div class="title" id="trackTitle">Загрузка...</div>
       <div class="artist" id="trackArtist"></div>
+      <div class="status-note" id="statusNote"></div>
     </div>
   </div>
 
@@ -166,7 +168,7 @@
 
   <div class="switcher" id="trackSwitcher"></div>
 
-  <audio id="audio" crossorigin="anonymous"></audio>
+  <audio id="audio" preload="metadata"></audio>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -187,6 +189,7 @@
     const lyricsBox = document.getElementById("lyricsBox");
     const trackTitle = document.getElementById("trackTitle");
     const trackArtist = document.getElementById("trackArtist");
+    const statusNote = document.getElementById("statusNote");
     const vibeBadge = document.getElementById("vibeBadge");
     const trackSwitcher = document.getElementById("trackSwitcher");
     const canvas = document.getElementById("bgCanvas");
@@ -199,7 +202,8 @@
     const vibeNames = {
       neon: "Неон / Драйв",
       anime: "Аниме / Ночь",
-      rain: "Дождь / Вайб"
+      rain: "Дождь / Вайб",
+      search: "Поиск / Каталог"
     };
 
     function fmt(sec) {
@@ -221,7 +225,14 @@
 
     function renderLyrics(lyrics) {
       lyricsBox.innerHTML = "";
-      (lyrics || []).forEach((item, idx) => {
+      if (!lyrics || !lyrics.length) {
+        const div = document.createElement("div");
+        div.className = "line";
+        div.textContent = "Текст трека для этого результата не задан";
+        lyricsBox.appendChild(div);
+        return;
+      }
+      lyrics.forEach((item, idx) => {
         const div = document.createElement("div");
         div.className = "line";
         div.dataset.index = idx;
@@ -240,28 +251,32 @@
         const btn = document.createElement("button");
         btn.className = "chip" + (currentTrack && currentTrack.id === t.id ? " active" : "");
         btn.textContent = `${t.title}`;
-        btn.onclick = () => selectTrack(t.id, true);
+        btn.onclick = () => applyTrack(t, true);
         trackSwitcher.appendChild(btn);
       });
     }
 
-    function selectTrack(id, autoplay = false) {
-      const found = tracks.find((t) => t.id === id) || tracks[0];
-      if (!found) return;
-      currentTrack = found;
+    function applyTrack(trackObj, autoplay = false) {
+      if (!trackObj) return;
+      currentTrack = trackObj;
+      statusNote.textContent = "";
 
-      trackTitle.textContent = found.title;
-      trackArtist.textContent = found.artist;
-      vibeBadge.textContent = `Вайб: ${vibeNames[found.vibe] || found.vibe}`;
+      trackTitle.textContent = trackObj.title || "Без названия";
+      trackArtist.textContent = trackObj.artist || "";
+      const vibeKey = trackObj.vibe || "search";
+      vibeBadge.textContent = `Вайб: ${vibeNames[vibeKey] || vibeKey}`;
 
-      audio.src = found.audioUrl;
+      audio.pause();
+      audio.src = trackObj.audioUrl || "";
       audio.load();
-      renderLyrics(found.lyrics);
+      renderLyrics(trackObj.lyrics);
       renderSwitcher();
-      initParticles(found.vibe);
+      initParticles(vibeKey);
 
-      if (autoplay) {
-        audio.play().catch(() => {});
+      if (autoplay && trackObj.audioUrl) {
+        audio.play().catch(() => {
+          statusNote.textContent = "Нажми Play для запуска звука";
+        });
       }
     }
 
@@ -273,27 +288,58 @@
         tracks = [];
       }
 
+      const params = new URLSearchParams(window.location.search);
+      const paramAudio = params.get("audio");
+      const paramTitle = params.get("title");
+      const paramArtist = params.get("artist");
+      const paramId = params.get("id") || params.get("track");
+
+      if (paramAudio && paramTitle) {
+        const externalTrack = {
+          id: params.get("id") || "external",
+          title: paramTitle,
+          artist: paramArtist || "Каталог",
+          vibe: "search",
+          audioUrl: paramAudio,
+          lyrics: []
+        };
+        applyTrack(externalTrack, true);
+        return;
+      }
+
       if (!tracks.length) {
         trackTitle.textContent = "Каталог пуст";
         trackArtist.textContent = "Добавь треки в tracks.json";
         return;
       }
 
-      const params = new URLSearchParams(window.location.search);
-      const requestedId = params.get("track");
-      selectTrack(requestedId, Boolean(requestedId));
+      const found = tracks.find((t) => t.id === paramId) || tracks[0];
+      applyTrack(found, Boolean(paramId));
     }
 
     playBtn.onclick = () => {
+      if (!audio.src) {
+        statusNote.textContent = "Нет ссылки на аудиофайл";
+        return;
+      }
       if (audio.paused) {
-        audio.play().catch(() => {});
+        audio.play().catch(() => {
+          statusNote.textContent = "Не удалось запустить аудиопоток";
+        });
       } else {
         audio.pause();
       }
     };
 
-    audio.onplay = () => { playBtn.textContent = "Pause"; };
+    audio.onplay = () => {
+      playBtn.textContent = "Pause";
+      statusNote.textContent = "";
+    };
     audio.onpause = () => { playBtn.textContent = "Play"; };
+    audio.onerror = () => {
+      playBtn.textContent = "Play";
+      statusNote.textContent = "Ошибка загрузки аудио по ссылке";
+    };
 
     audio.onloadedmetadata = () => {
       durTimeEl.textContent = fmt(audio.duration);
@@ -375,22 +421,4 @@
         });
       } else {
         ctx.fillStyle = "#110d24";
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = `rgba(255, 77, 141, ${0.22 + pulse * 0.3})`;
-        for (let i = 1; i < 7; i++) {
-          const y = (h * 0.45) + (i / 6) * (h * 0.55);
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(w, y);
-          ctx.stroke();
-        }
-      }
-
-      requestAnimationFrame(drawLoop);
-    }
-
-    drawLoop();
-    loadCatalog();
-  </script>
-</body>
-</html>
+        ctx.fillRect(0
