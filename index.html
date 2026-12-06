@@ -36,7 +36,7 @@
       z-index: 15;
     }
 
-    .topbar, .main-row, .vibe-picker, .dock {
+    .topbar, .stage, .vibe-picker, .dock {
       position: relative;
       z-index: 2;
     }
@@ -59,20 +59,18 @@
       cursor: pointer;
     }
     .pill-btn:active { transform: scale(0.97); }
-
-    /* Основной ряд: сцена слева + боковой регулятор громкости справа как у телефона */
-    .main-row {
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-      flex: 1;
-      min-height: 360px;
+    .pill-btn.armed {
+      background: rgba(255, 77, 141, 0.28);
+      border-color: var(--accent);
+      color: #ffb3cf;
     }
 
+    /* Широкая сцена на всю ширину экрана */
     .stage {
       position: relative;
+      width: 100%;
       flex: 1;
-      min-width: 0;
+      min-height: 390px;
       border-radius: 26px;
       overflow: hidden;
       background: #111526;
@@ -80,7 +78,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 14px;
+      padding: 16px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
     }
     .wallpaper {
@@ -89,7 +87,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.4;
+      opacity: 0.42;
       filter: blur(1px) saturate(1.25);
       display: none;
       z-index: 0;
@@ -113,7 +111,7 @@
     }
     .vibe-tag {
       font-size: 12px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: rgba(9, 11, 20, 0.72);
       border: 1px solid rgba(255,255,255,0.14);
@@ -124,13 +122,13 @@
     .stage-body {
       position: relative;
       z-index: 2;
-      margin-top: 28px;
+      margin-top: 32px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding: 16px 14px;
-      border-radius: 22px;
-      background: rgba(9, 11, 20, 0.72);
+      gap: 14px;
+      padding: 18px 16px;
+      border-radius: 24px;
+      background: rgba(9, 11, 20, 0.74);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255,255,255,0.12);
     }
@@ -138,27 +136,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
     .title-wrap { min-width: 0; flex: 1; }
     .title {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 700;
       line-height: 1.25;
       word-break: break-word;
     }
     .artist {
       font-size: 13px;
-      opacity: 0.76;
-      margin-top: 3px;
+      opacity: 0.78;
+      margin-top: 4px;
       word-break: break-word;
     }
     .like-btn {
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 999px;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       flex-shrink: 0;
       font-size: 16px;
       cursor: pointer;
@@ -175,12 +173,12 @@
     .time-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
     .time {
       font-size: 12px;
-      opacity: 0.8;
-      min-width: 34px;
+      opacity: 0.82;
+      min-width: 36px;
       text-align: center;
       font-variant-numeric: tabular-nums;
     }
@@ -189,7 +187,7 @@
       -webkit-appearance: none;
       appearance: none;
       flex: 1;
-      height: 7px;
+      height: 8px;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--accent) var(--pct, 0%), rgba(255,255,255,0.16) var(--pct, 0%));
       outline: none;
@@ -198,8 +196,8 @@
     input[type="range"].h-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 19px;
+      height: 19px;
       border-radius: 50%;
       background: #fff;
       border: 3px solid var(--accent);
@@ -209,18 +207,18 @@
 
     .stage-transport {
       display: grid;
-      grid-template-columns: 40px 48px 1fr 48px 40px;
-      gap: 7px;
+      grid-template-columns: 44px 54px 1fr 54px 44px;
+      gap: 8px;
       align-items: center;
       margin-top: 2px;
     }
     .s-btn {
-      height: 44px;
-      border-radius: 14px;
+      height: 46px;
+      border-radius: 15px;
       border: 1px solid rgba(255,255,255,0.15);
       background: rgba(255,255,255,0.1);
       color: #fff;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -234,9 +232,9 @@
       color: #ff9ec2;
     }
     .s-play {
-      height: 44px;
+      height: 46px;
       border: 0;
-      border-radius: 14px;
+      border-radius: 15px;
       background: linear-gradient(90deg, var(--accent), var(--accent2));
       color: #fff;
       font-size: 18px;
@@ -248,59 +246,6 @@
       box-shadow: 0 8px 22px rgba(255, 77, 141, 0.35);
     }
     .s-play:active { transform: scale(0.97); }
-
-    /* Боковой вертикальный регулятор громкости справа как у телефона */
-    .side-vol {
-      width: 46px;
-      flex-shrink: 0;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      padding: 10px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      backdrop-filter: blur(8px);
-    }
-    .vol-pct {
-      font-size: 11px;
-      font-weight: 700;
-      opacity: 0.85;
-      font-variant-numeric: tabular-nums;
-    }
-    .v-track-wrap {
-      flex: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      min-height: 160px;
-    }
-    input[type="range"].v-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 160px;
-      height: 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent) var(--pct, 100%), rgba(255,255,255,0.16) var(--pct, 100%));
-      transform: rotate(-90deg);
-      outline: none;
-      cursor: pointer;
-    }
-    input[type="range"].v-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #fff;
-      border: 3px solid var(--accent);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
-      cursor: pointer;
-    }
 
     .vibe-picker {
       display: flex;
@@ -478,7 +423,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Подсветка вайбов в шторке */
     .vibe-mini {
       font-size: 10px;
       font-weight: 700;
@@ -567,52 +511,43 @@
     <div class="top-actions">
       <button class="pill-btn" id="wallBtn">Обои трека</button>
       <button class="pill-btn" id="clearWallBtn">Сброс</button>
+      <button class="pill-btn" id="exitBtn" title="Выйти со второго нажатия">✕</button>
       <input type="file" id="wallInput" accept="image/*" hidden />
     </div>
   </div>
 
-  <div class="main-row">
-    <div class="stage">
-      <img id="wallpaper" class="wallpaper" alt="" />
-      <canvas id="fxCanvas"></canvas>
+  <div class="stage">
+    <img id="wallpaper" class="wallpaper" alt="" />
+    <canvas id="fxCanvas"></canvas>
 
-      <div class="stage-top">
-        <span class="vibe-tag" id="vibeBadge">Вайб: авто</span>
-      </div>
-
-      <div class="stage-body">
-        <div class="meta-head">
-          <div class="title-wrap">
-            <div class="title" id="title">Выбери трек</div>
-            <div class="artist" id="artist">Перешли аудио в бота</div>
-          </div>
-          <button class="like-btn" id="likeBtn" title="В избранное">🤍</button>
-        </div>
-
-        <div class="status" id="status"></div>
-
-        <div class="time-row">
-          <span class="time" id="cur">0:00</span>
-          <input type="range" class="h-slider" id="seek" value="0" min="0" max="100" step="0.1" />
-          <span class="time" id="dur">0:00</span>
-        </div>
-
-        <div class="stage-transport">
-          <button class="s-btn" id="shuffleBtn" title="Перемешать">🔀</button>
-          <button class="s-btn" id="prevBtn" title="Предыдущий">⏮</button>
-          <button class="s-play" id="playBtn" aria-label="Воспроизвести / Пауза">▶</button>
-          <button class="s-btn" id="nextBtn" title="Следующий">⏭</button>
-          <button class="s-btn" id="loopBtn" title="Повтор трека">🔁</button>
-        </div>
-      </div>
+    <div class="stage-top">
+      <span class="vibe-tag" id="vibeBadge">Вайб: авто</span>
     </div>
 
-    <div class="side-vol" title="Громкость">
-      <span>🔊</span>
-      <div class="v-track-wrap">
-        <input type="range" class="v-slider" id="vol" value="100" min="0" max="100" step="1" />
+    <div class="stage-body">
+      <div class="meta-head">
+        <div class="title-wrap">
+          <div class="title" id="title">Выбери трек</div>
+          <div class="artist" id="artist">Перешли аудио в бота</div>
+        </div>
+        <button class="like-btn" id="likeBtn" title="В избранное">🤍</button>
       </div>
-      <span class="vol-pct" id="volVal">100%</span>
+
+      <div class="status" id="status"></div>
+
+      <div class="time-row">
+        <span class="time" id="cur">0:00</span>
+        <input type="range" class="h-slider" id="seek" value="0" min="0" max="100" step="0.1" />
+        <span class="time" id="dur">0:00</span>
+      </div>
+
+      <div class="stage-transport">
+        <button class="s-btn" id="shuffleBtn" title="Перемешать">🔀</button>
+        <button class="s-btn" id="prevBtn" title="Предыдущий">⏮</button>
+        <button class="s-play" id="playBtn" aria-label="Воспроизвести / Пауза">▶</button>
+        <button class="s-btn" id="nextBtn" title="Следующий">⏭</button>
+        <button class="s-btn" id="loopBtn" title="Повтор трека">🔁</button>
+      </div>
     </div>
   </div>
 
@@ -649,6 +584,9 @@
     if (tg) {
       tg.ready();
       tg.expand();
+      if (typeof tg.enableClosingConfirmation === "function") {
+        tg.enableClosingConfirmation();
+      }
     }
 
     const VIBES = {
@@ -666,9 +604,8 @@
     const shuffleBtn = document.getElementById("shuffleBtn");
     const loopBtn = document.getElementById("loopBtn");
     const likeBtn = document.getElementById("likeBtn");
+    const exitBtn = document.getElementById("exitBtn");
     const seek = document.getElementById("seek");
-    const vol = document.getElementById("vol");
-    const volVal = document.getElementById("volVal");
     const cur = document.getElementById("cur");
     const dur = document.getElementById("dur");
     const titleEl = document.getElementById("title");
@@ -707,6 +644,9 @@
     let loopOn = false;
     let onlyFavorites = false;
 
+    let exitArmed = false;
+    let exitTimer = null;
+
     let favorites = JSON.parse(localStorage.getItem("vibe_favorites") || "[]");
     let trackWallpapers = JSON.parse(localStorage.getItem("vibe_track_walls") || "{}");
 
@@ -726,6 +666,36 @@
       phase: Math.random() * Math.PI * 2,
       alpha: 0.16 + Math.random() * 0.24
     }));
+
+    function resetExitBtn() {
+      exitArmed = false;
+      exitBtn.textContent = "✕";
+      exitBtn.classList.remove("armed");
+      if (exitTimer) {
+        clearTimeout(exitTimer);
+        exitTimer = null;
+      }
+    }
+
+    exitBtn.onclick = () => {
+      if (!exitArmed) {
+        exitArmed = true;
+        exitBtn.textContent = "✕?";
+        exitBtn.classList.add("armed");
+        statusEl.textContent = "Нажми ✕ ещё раз для выхода";
+        exitTimer = setTimeout(() => {
+          resetExitBtn();
+          statusEl.textContent = "";
+        }, 2500);
+        return;
+      }
+      resetExitBtn();
+      if (tg && typeof tg.close === "function") {
+        tg.close();
+      } else {
+        window.close();
+      }
+    };
 
     function trackKey(track) {
       return String(track?.file_id || track?.id || track?.title || "default");
@@ -807,9 +777,9 @@
       if (dy > 28) openSheet();
     }, { passive: true });
 
-    // Свайп вниз по шапке или по списку (когда прокрутка сверху) закрывает шторку
     let swipeStartY = null;
     let swipeFromTopList = false;
+    let allowListCheck = () => false;
 
     function beginSheetSwipe(e, allowList) {
       swipeStartY = e.touches[0].clientY;
@@ -826,7 +796,6 @@
       swipeFromTopList = false;
     }
 
-    let allowListCheck = () => false;
     sheetHeader.addEventListener("touchstart", (e) => {
       allowListCheck = () => false;
       beginSheetSwipe(e, false);
@@ -865,7 +834,6 @@
       document.documentElement.style.setProperty("--accent2", v.accent2);
       vibeBadge.textContent = isManual ? `Вайб: ${v.name}` : `ИИ-вайб: ${v.name}`;
       setSliderFill(seek);
-      setSliderFill(vol);
       renderVibePicker();
     }
 
@@ -963,7 +931,7 @@
       audio.src = src;
       audio.loop = loopOn;
       audio.muted = false;
-      audio.volume = Number(vol.value) / 100;
+      audio.volume = 1;
       audio.load();
       renderPlaylist();
 
@@ -1045,8 +1013,7 @@
     searchInput.oninput = () => renderPlaylist();
 
     async function init() {
-      audio.volume = Number(vol.value) / 100;
-      setSliderFill(vol);
+      audio.volume = 1;
       setSliderFill(seek);
       applyVibe("neon", false);
 
@@ -1097,7 +1064,7 @@
         return;
       }
       audio.muted = false;
-      audio.volume = Math.max(0.05, Number(vol.value) / 100);
+      audio.volume = 1;
       if (audio.paused) {
         audio.play().catch((err) => {
           statusEl.textContent = "Ошибка воспроизведения: " + (err?.message || "проверь звук");
@@ -1111,14 +1078,6 @@
     nextBtn.onclick = () => selectTrackByIndex(nextTrackIndex(), true);
     audio.onended = () => {
       if (!loopOn) selectTrackByIndex(nextTrackIndex(), true);
-    };
-
-    vol.oninput = () => {
-      const v = Number(vol.value);
-      audio.muted = false;
-      audio.volume = v / 100;
-      volVal.textContent = `${v}%`;
-      setSliderFill(vol);
     };
 
     seek.oninput = () => {
@@ -1154,7 +1113,7 @@
       const h = fxCanvas.height;
 
       const pulse = !audio.paused
-        ? Math.min(1, (0.25 + 0.6 * Math.pow(Math.max(0, Math.sin(now * 0.0085)), 3)) * (0.3 + 0.7 * audio.volume))
+        ? 0.25 + 0.6 * Math.pow(Math.max(0, Math.sin(now * 0.0085)), 3)
         : 0;
 
       const v = VIBES[activeVibe] || VIBES.neon;
