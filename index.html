@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VibeMusic</title>
+  <title>Vibe Music</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     :root {
@@ -15,7 +18,7 @@
       --border: rgba(255, 255, 255, 0.1);
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: #fff;
       min-height: 100vh;
@@ -48,11 +51,22 @@
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
+      padding: 2px 2px;
     }
-    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; opacity: 0.92; }
+    .brand-title {
+      font-family: "Syne", sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: linear-gradient(95deg, #ffffff 10%, var(--accent) 58%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 12px rgba(255, 77, 141, 0.28));
+    }
     .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .pill-btn {
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel);
@@ -60,8 +74,9 @@
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
     }
-    .pill-btn:active { transform: scale(0.97); }
+    .pill-btn:active { transform: scale(0.96); }
     .pill-btn.active, .pill-btn.armed {
       background: rgba(255, 77, 141, 0.25);
       border-color: var(--accent);
@@ -89,8 +104,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.44;
-      filter: blur(1.5px) saturate(1.25);
+      opacity: 0.46;
+      filter: blur(1px) saturate(1.25);
       display: none;
       z-index: 0;
     }
@@ -133,107 +148,38 @@
     }
     .vibe-tag {
       font-size: 11px;
-      padding: 5px 10px;
+      font-weight: 600;
+      padding: 5px 11px;
       border-radius: 999px;
       background: rgba(9, 11, 20, 0.74);
       border: 1px solid rgba(255,255,255,0.14);
       backdrop-filter: blur(8px);
     }
 
-    .lyrics-box {
-      position: relative;
-      z-index: 3;
-      margin: auto 0;
-      padding: 10px 12px;
-      border-radius: 18px;
-      background: rgba(8, 10, 18, 0.9);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .lyrics-box.open { display: flex; }
-    .lyrics-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 11px;
-      opacity: 0.85;
-    }
-    .lyrics-actions { display: flex; gap: 4px; align-items: center; }
-    .lyrics-mini-btn {
-      padding: 3px 7px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(255,255,255,0.08);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .lyrics-mini-btn.active {
-      background: rgba(255, 77, 141, 0.28);
-      border-color: var(--accent);
-    }
-    .lyrics-viewport {
-      height: 84px;
-      overflow: hidden;
-      position: relative;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
-    }
-    .lyrics-track {
-      display: flex;
-      flex-direction: column;
-      padding-top: 28px;
-      padding-bottom: 28px;
-      will-change: transform;
-    }
-    .lyric-line {
-      height: 28px;
-      line-height: 28px;
-      font-size: 13px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.36);
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .lyric-line.active {
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      text-shadow: 0 0 10px rgba(255, 77, 141, 0.55);
-    }
-    .lyric-plain {
-      font-size: 12px;
-      line-height: 1.45;
-      color: rgba(255, 255, 255, 0.86);
-      text-align: center;
-      max-height: 84px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-    }
-
     .eq-box {
       position: relative;
       z-index: 3;
       margin: auto 0;
-      padding: 12px 14px;
-      border-radius: 18px;
-      background: rgba(8, 10, 18, 0.86);
-      backdrop-filter: blur(12px);
+      padding: 13px 14px;
+      border-radius: 20px;
+      background: rgba(8, 10, 18, 0.88);
+      backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       display: none;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
     .eq-box.open { display: flex; }
+    .eq-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.82;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
     .eq-row {
       display: flex;
       align-items: center;
@@ -241,8 +187,8 @@
       gap: 10px;
       font-size: 12px;
     }
-    .eq-label { width: 54px; opacity: 0.88; font-weight: 600; }
-    .eq-val { width: 44px; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.8; }
+    .eq-label { width: 54px; opacity: 0.9; font-weight: 600; }
+    .eq-val { width: 44px; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.82; }
 
     .stage-body {
       position: relative;
@@ -250,7 +196,7 @@
       margin-top: auto;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
       padding: 14px;
       border-radius: 22px;
       background: rgba(9, 11, 20, 0.78);
@@ -267,8 +213,9 @@
     .title-wrap { min-width: 0; flex: 1; }
     .title {
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.22;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -276,7 +223,7 @@
     .artist {
       font-size: 12px;
       opacity: 0.78;
-      margin-top: 2px;
+      margin-top: 3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -285,8 +232,8 @@
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 999px;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       flex-shrink: 0;
       font-size: 15px;
       cursor: pointer;
@@ -309,13 +256,13 @@
       font-variant-numeric: tabular-nums;
     }
     .jump-btn {
-      padding: 3px 7px;
-      border-radius: 8px;
+      padding: 4px 8px;
+      border-radius: 9px;
       border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.08);
       color: #fff;
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -393,8 +340,8 @@
     }
     .vibe-picker::-webkit-scrollbar, .sub-controls::-webkit-scrollbar, .filter-chips::-webkit-scrollbar { display: none; }
     .vibe-chip, .mini-pill {
-      padding: 6px 10px;
-      border-radius: 11px;
+      padding: 6px 11px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--panel);
       color: #fff;
@@ -439,10 +386,10 @@
     .dock-title { font-size: 12px; font-weight: 700; }
     .dock-sub { font-size: 11px; opacity: 0.72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dock-btn {
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 12px;
       border: 0;
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
       color: #fff;
       font-size: 12px;
       font-weight: 700;
@@ -485,7 +432,7 @@
       align-items: center;
       touch-action: none;
     }
-    .sheet-title { font-size: 16px; font-weight: 700; }
+    .sheet-title { font-family: "Syne", sans-serif; font-size: 17px; font-weight: 800; }
     .close-btn {
       padding: 6px 12px;
       border-radius: 10px;
@@ -574,9 +521,8 @@
   <canvas id="snowCanvas"></canvas>
 
   <div class="topbar">
-    <span class="brand-title">VibeMusic</span>
+    <span class="brand-title">Vibe Music</span>
     <div class="top-actions">
-      <button class="pill-btn" id="lyricsToggleBtn">Текст</button>
       <button class="pill-btn" id="eqToggleBtn">EQ</button>
       <button class="pill-btn" id="wallBtn">Обои</button>
       <button class="pill-btn" id="clearWallBtn">Сброс</button>
@@ -595,23 +541,11 @@
       <span class="vibe-tag" id="sleepBadge" style="display:none;">💤 Таймер</span>
     </div>
 
-    <div class="lyrics-box" id="lyricsBox">
-      <div class="lyrics-head">
-        <span id="lyricsSourceLabel">Текст</span>
-        <div class="lyrics-actions">
-          <button class="lyrics-mini-btn" id="syncMinusBtn" title="Раньше на 0.5s">-0.5s</button>
-          <button class="lyrics-mini-btn" id="syncPlusBtn" title="Позже на 0.5s">+0.5s</button>
-          <button class="lyrics-mini-btn" id="retryLyricsBtn" title="Найти заново">↻</button>
-          <button class="lyrics-mini-btn" id="closeLyricsBtn">✕</button>
-        </div>
-      </div>
-      <div class="lyrics-viewport" id="lyricsViewport">
-        <div class="lyrics-track" id="lyricsTrack"></div>
-        <div class="lyric-plain" id="lyricsPlain" style="display:none;"></div>
-      </div>
-    </div>
-
     <div class="eq-box" id="eqBox">
+      <div class="eq-head">
+        <span>Эквалайзер</span>
+        <button class="pill-btn" id="resetEqBtn" style="padding:3px 8px;font-size:10px;">Сброс EQ</button>
+      </div>
       <div class="eq-row">
         <span class="eq-label">Бас</span>
         <input type="range" class="h-slider" id="eqBass" min="-10" max="12" step="1" value="0" />
@@ -682,7 +616,7 @@
   <div class="sheet" id="sheet">
     <div class="dock-handle"></div>
     <div class="sheet-top" id="sheetHeader">
-      <span class="sheet-title">Библиотека треков</span>
+      <span class="sheet-title">Vibe Music</span>
       <button class="close-btn" id="closeSheetBtn">Закрыть ↓</button>
     </div>
     <div class="filter-chips" id="filterChips">
@@ -701,10 +635,6 @@
   <audio id="audio" preload="auto" playsinline crossorigin="anonymous"></audio>
 
   <script>
-    const LINE_H = 28;
-    // Положительное значение = сдвигает текст по таймингу вперёд/назад под вокал (сохраняется на трек)
-    const DEFAULT_LEAD_SEC = 1.5;
-
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
@@ -739,16 +669,6 @@
     const likeBtn = document.getElementById("likeBtn");
     const exitBtn = document.getElementById("exitBtn");
 
-    const lyricsToggleBtn = document.getElementById("lyricsToggleBtn");
-    const lyricsBox = document.getElementById("lyricsBox");
-    const lyricsSourceLabel = document.getElementById("lyricsSourceLabel");
-    const lyricsTrack = document.getElementById("lyricsTrack");
-    const lyricsPlain = document.getElementById("lyricsPlain");
-    const syncMinusBtn = document.getElementById("syncMinusBtn");
-    const syncPlusBtn = document.getElementById("syncPlusBtn");
-    const retryLyricsBtn = document.getElementById("retryLyricsBtn");
-    const closeLyricsBtn = document.getElementById("closeLyricsBtn");
-
     const eqToggleBtn = document.getElementById("eqToggleBtn");
     const eqBox = document.getElementById("eqBox");
     const eqBass = document.getElementById("eqBass");
@@ -757,6 +677,7 @@
     const eqBassVal = document.getElementById("eqBassVal");
     const eqMidVal = document.getElementById("eqMidVal");
     const eqTrebleVal = document.getElementById("eqTrebleVal");
+    const resetEqBtn = document.getElementById("resetEqBtn");
 
     const sleepBtn = document.getElementById("sleepBtn");
     const sleepBadge = document.getElementById("sleepBadge");
@@ -798,20 +719,12 @@
     let shuffleOn = false;
     let loopOn = false;
     let activeFilter = "all";
-    let lyricsOpen = false;
     let eqOpen = false;
     let playbackRate = 1;
 
     const SLEEP_MODES = [0, 15, 30, 60, -1];
     let sleepModeIdx = 0;
     let sleepEndTime = 0;
-
-    let syncedLines = [];
-    let plainText = "";
-    let activeLyricIdx = -1;
-    let lyricOffsetSec = DEFAULT_LEAD_SEC;
-    let lyricsCache = {};
-    let savedOffsets = JSON.parse(localStorage.getItem("vibe_lyric_offsets") || "{}");
     let coverCache = {};
 
     let audioCtx = null;
@@ -866,16 +779,22 @@
     }
 
     eqBass.oninput = applyEqFilters; eqMid.oninput = applyEqFilters; eqTreble.oninput = applyEqFilters;
+    resetEqBtn.onclick = () => {
+      haptic("light");
+      eqBass.value = 0; eqMid.value = 0; eqTreble.value = 0;
+      applyEqFilters();
+    };
     eqToggleBtn.onclick = () => {
-      haptic("light"); eqOpen = !eqOpen;
-      if (eqOpen && lyricsOpen) setLyricsOpen(false);
-      eqBox.classList.toggle("open", eqOpen); eqToggleBtn.classList.toggle("active", eqOpen);
+      haptic("light");
+      eqOpen = !eqOpen;
+      eqBox.classList.toggle("open", eqOpen);
+      eqToggleBtn.classList.toggle("active", eqOpen);
       applyEqFilters();
     };
 
-    restartBtn.onclick = () => { haptic("light"); audio.currentTime = 0; setSliderFill(seek); syncLyricToTime(0, true); };
-    back10Btn.onclick = () => { haptic("light"); audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10); syncLyricToTime(audio.currentTime, true); };
-    fwd10Btn.onclick = () => { haptic("light"); const maxD = isFinite(audio.duration) ? audio.duration : Infinity; audio.currentTime = Math.min(maxD, (audio.currentTime || 0) + 10); syncLyricToTime(audio.currentTime, true); };
+    restartBtn.onclick = () => { haptic("light"); audio.currentTime = 0; setSliderFill(seek); };
+    back10Btn.onclick = () => { haptic("light"); audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10); };
+    fwd10Btn.onclick = () => { haptic("light"); const maxD = isFinite(audio.duration) ? audio.duration : Infinity; audio.currentTime = Math.min(maxD, (audio.currentTime || 0) + 10); };
 
     rouletteBtn.onclick = () => {
       haptic("medium");
@@ -963,7 +882,7 @@
       if (!("mediaSession" in navigator) || !track) return;
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: track.title || "VibeMusic", artist: track.artist || "Telegram Audio", album: "VibeMusic",
+          title: track.title || "Vibe Music", artist: track.artist || "Telegram Audio", album: "Vibe Music",
           artwork: artworkUrl ? [{ src: artworkUrl, sizes: "600x600", type: "image/jpeg" }] : []
         });
         navigator.mediaSession.setActionHandler("play", () => { initWebAudio(); audio.play().catch(() => {}); });
@@ -973,177 +892,10 @@
       } catch (e) {}
     }
 
-    function parseSyncedLrc(lrc = "") {
-      const lines = [];
-      const re = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)/;
-      for (const rawLine of String(lrc).split(/\r?\n/)) {
-        const m = rawLine.match(re);
-        if (m) {
-          const time = Number(m[1]) * 60 + Number(m[2]) + (m[3] ? Number(m[3].padEnd(3, "0")) / 1000 : 0);
-          const text = m[4].trim();
-          if (text) lines.push({ time, text });
-        }
-      }
-      return lines.sort((a, b) => a.time - b.time);
-    }
-
-    function updateLyricsHeaderLabel(baseSource) {
-      const offStr = lyricOffsetSec === 0 ? "" : ` (${lyricOffsetSec > 0 ? "+" : ""}${lyricOffsetSec.toFixed(1)}s)`;
-      lyricsSourceLabel.textContent = `${baseSource}${offStr}`;
-    }
-
-    function renderLyricsView(sourceText = "") {
-      lyricsSourceLabel.dataset.base = sourceText;
-      updateLyricsHeaderLabel(sourceText);
-      lyricsTrack.innerHTML = "";
-      lyricsPlain.style.display = "none";
-      lyricsTrack.style.display = "none";
-      activeLyricIdx = -1;
-
-      if (syncedLines.length) {
-        lyricsTrack.style.display = "flex";
-        syncedLines.forEach((line) => {
-          const div = document.createElement("div");
-          div.className = "lyric-line";
-          div.textContent = line.text;
-          div.onclick = () => {
-            audio.currentTime = Math.max(0, line.time - lyricOffsetSec);
-            syncLyricToTime(audio.currentTime, true);
-            if (audio.paused) audio.play().catch(() => {});
-          };
-          lyricsTrack.appendChild(div);
-        });
-        syncLyricToTime(audio.currentTime || 0, true);
-      } else if (plainText.trim()) {
-        lyricsPlain.style.display = "block";
-        lyricsPlain.textContent = plainText.trim();
-      } else {
-        lyricsPlain.style.display = "block";
-        lyricsPlain.textContent = "Текст не найден. Нажми ↻ для поиска.";
-      }
-    }
-
-    function syncLyricToTime(rawSec, force = false) {
-      if (!lyricsOpen || !syncedLines.length) return;
-      const sec = rawSec + lyricOffsetSec;
-      let idx = 0;
-      for (let i = 0; i < syncedLines.length; i++) {
-        if (sec >= syncedLines[i].time) idx = i;
-        else break;
-      }
-      if (idx === activeLyricIdx && !force) return;
-      activeLyricIdx = idx;
-
-      const els = lyricsTrack.querySelectorAll(".lyric-line");
-      els.forEach((el, i) => el.classList.toggle("active", i === idx));
-      lyricsTrack.style.transform = `translateY(${-idx * LINE_H}px)`;
-    }
-
-    function persistCurrentTrackOffset() {
-      const track = library[currentIndex];
-      if (!track) return;
-      savedOffsets[trackKey(track)] = lyricOffsetSec;
-      localStorage.setItem("vibe_lyric_offsets", JSON.stringify(savedOffsets));
-    }
-
-    syncMinusBtn.onclick = () => {
-      haptic("light");
-      lyricOffsetSec = Math.round((lyricOffsetSec - 0.5) * 10) / 10;
-      persistCurrentTrackOffset();
-      updateLyricsHeaderLabel(lyricsSourceLabel.dataset.base || "Текст");
-      syncLyricToTime(audio.currentTime || 0, true);
-    };
-    syncPlusBtn.onclick = () => {
-      haptic("light");
-      lyricOffsetSec = Math.round((lyricOffsetSec + 0.5) * 10) / 10;
-      persistCurrentTrackOffset();
-      updateLyricsHeaderLabel(lyricsSourceLabel.dataset.base || "Текст");
-      syncLyricToTime(audio.currentTime || 0, true);
-    };
-
-    async function fetchLyricsAuto(qTitle, qArtist) {
-      if (qTitle && qArtist) {
-        try {
-          const params = new URLSearchParams({ track_name: qTitle, artist_name: qArtist });
-          const r = await fetch(`https://lrclib.net/api/get?${params.toString()}`);
-          if (r.ok) { const d = await r.json(); if (d?.syncedLyrics || d?.plainLyrics) return { data: d, source: "LRCLIB" }; }
-        } catch (e) {}
-      }
-      const fullQuery = `${qArtist} ${qTitle}`.trim();
-      if (fullQuery) {
-        try {
-          const r = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(fullQuery)}`);
-          if (r.ok) {
-            const arr = await r.json();
-            if (Array.isArray(arr) && arr.length) {
-              const hit = arr.find((x) => x.syncedLyrics) || arr.find((x) => x.plainLyrics);
-              if (hit) return { data: hit, source: "LRCLIB" };
-            }
-          }
-        } catch (e) {}
-      }
-      if (qTitle && qArtist) {
-        try {
-          const r = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(qTitle)}`);
-          if (r.ok) {
-            const arr = await r.json();
-            if (Array.isArray(arr) && arr.length) {
-              const hit = arr.find((x) => x.syncedLyrics) || arr.find((x) => x.plainLyrics);
-              if (hit) return { data: hit, source: "По названию" };
-            }
-          }
-        } catch (e) {}
-      }
-      if (qArtist && qTitle) {
-        try {
-          const r = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(qArtist)}/${encodeURIComponent(qTitle)}`);
-          if (r.ok) { const d = await r.json(); if (d?.lyrics) return { data: { plainLyrics: d.lyrics }, source: "Lyrics.ovh" }; }
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    async function loadLyricsForTrack(track, forceRefresh = false) {
-      syncedLines = []; plainText = "";
-      if (!track) { lyricOffsetSec = DEFAULT_LEAD_SEC; renderLyricsView("Нет трека"); return; }
-      const key = trackKey(track);
-      lyricOffsetSec = typeof savedOffsets[key] === "number" ? savedOffsets[key] : DEFAULT_LEAD_SEC;
-
-      if (!forceRefresh && lyricsCache[key]) {
-        const c = lyricsCache[key]; syncedLines = c.syncedLines || []; plainText = c.plainText || "";
-        renderLyricsView(c.source || "Текст"); return;
-      }
-      let qTitle = cleanQueryPart(track.title || ""), qArtist = cleanQueryPart(track.artist || "");
-      if (qTitle.includes(" - ")) { const parts = qTitle.split(" - "); if (!qArtist) qArtist = parts[0].trim(); qTitle = parts.slice(1).join(" - ").trim(); }
-      renderLyricsView("Ищу текст...");
-      const result = await fetchLyricsAuto(qTitle, qArtist);
-      if (trackKey(library[currentIndex]) !== key) return;
-      if (result?.data?.syncedLyrics) {
-        syncedLines = parseSyncedLrc(result.data.syncedLyrics);
-        lyricsCache[key] = { syncedLines, plainText: "", source: result.source };
-        renderLyricsView(result.source);
-      } else if (result?.data?.plainLyrics) {
-        plainText = result.data.plainLyrics;
-        lyricsCache[key] = { syncedLines: [], plainText, source: result.source };
-        renderLyricsView(result.source);
-      } else { renderLyricsView("Текст не найден"); }
-    }
-
-    function setLyricsOpen(open) {
-      lyricsOpen = open;
-      if (open && eqOpen) { eqOpen = false; eqBox.classList.remove("open"); eqToggleBtn.classList.remove("active"); }
-      lyricsBox.classList.toggle("open", open); lyricsToggleBtn.classList.toggle("active", open);
-      if (open) syncLyricToTime(audio.currentTime || 0, true);
-    }
-
-    lyricsToggleBtn.onclick = () => { haptic("light"); setLyricsOpen(!lyricsOpen); };
-    closeLyricsBtn.onclick = () => setLyricsOpen(false);
-    retryLyricsBtn.onclick = () => { haptic("light"); const track = library[currentIndex]; if (track) loadLyricsForTrack(track, true); };
-
     let stageTouchX = null, lastStageTap = 0;
-    stage.addEventListener("touchstart", (e) => { if (e.target.closest("button, input, .lyrics-box, .eq-box")) return; stageTouchX = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener("touchstart", (e) => { if (e.target.closest("button, input, .eq-box")) return; stageTouchX = e.touches[0].clientX; }, { passive: true });
     stage.addEventListener("touchend", (e) => {
-      if (e.target.closest("button, input, .lyrics-box, .eq-box")) return;
+      if (e.target.closest("button, input, .eq-box")) return;
       const now = Date.now();
       if (stageTouchX !== null) {
         const dx = e.changedTouches[0].clientX - stageTouchX; stageTouchX = null;
@@ -1278,7 +1030,7 @@
       dockCurrentEl.textContent = `${track.title || "Трек"} — ${track.artist || ""}`; statusEl.textContent = "";
       dur.textContent = track.duration ? fmt(track.duration) : "0:00";
       if (!manualVibe) applyVibe(detectSmartVibe(track.title, track.artist), false);
-      applyTrackWallpaper(track); updateLikeUi(); loadLyricsForTrack(track);
+      applyTrackWallpaper(track); updateLikeUi();
       const src = getTrackSrc(track);
       audio.pause(); audio.src = src; audio.loop = loopOn; audio.playbackRate = playbackRate; audio.muted = false; audio.volume = 1; audio.load();
       renderPlaylist();
@@ -1340,26 +1092,18 @@
     prevBtn.onclick = () => { haptic("light"); selectTrackByIndex(currentIndex - 1, true); };
     nextBtn.onclick = () => { haptic("light"); selectTrackByIndex(nextTrackIndex(), true); };
     audio.onended = () => { if (SLEEP_MODES[sleepModeIdx] === -1) { sleepModeIdx = 0; updateSleepUi(); return; } if (!loopOn) selectTrackByIndex(nextTrackIndex(), true); };
-    seek.oninput = () => { audio.currentTime = Number(seek.value); setSliderFill(seek); syncLyricToTime(audio.currentTime, true); };
+    seek.oninput = () => { audio.currentTime = Number(seek.value); setSliderFill(seek); };
 
     audio.onplay = () => { playBtn.textContent = "❚❚"; statusEl.textContent = ""; if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; renderPlaylist(); };
     audio.onpause = () => { playBtn.textContent = "▶"; if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; renderPlaylist(); };
     audio.onerror = () => { playBtn.textContent = "▶"; statusEl.textContent = "Ошибка аудиопотока — проверь /stream"; };
     audio.onloadedmetadata = () => { dur.textContent = fmt(audio.duration); seek.max = audio.duration || 100; };
-    audio.ontimeupdate = () => {
-      cur.textContent = fmt(audio.currentTime);
-      if (audio.duration) { seek.value = audio.currentTime; setSliderFill(seek); }
-      syncLyricToTime(audio.currentTime, false);
-    };
+    audio.ontimeupdate = () => { cur.textContent = fmt(audio.currentTime); if (audio.duration) { seek.value = audio.currentTime; setSliderFill(seek); } };
 
     function loop(now) {
       const rect = fxCanvas.getBoundingClientRect();
       if (fxCanvas.width !== rect.width || fxCanvas.height !== rect.height) { fxCanvas.width = rect.width; fxCanvas.height = rect.height; }
       const w = fxCanvas.width, h = fxCanvas.height;
-
-      if (!audio.paused && lyricsOpen && syncedLines.length) {
-        syncLyricToTime(audio.currentTime || 0, false);
-      }
 
       let bassEnergy = 0, hasRealFreq = false;
       if (!audio.paused && webAudioReady && analyser && freqData) {
