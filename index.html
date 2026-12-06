@@ -21,13 +21,12 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 14px 14px 88px;
-      gap: 12px;
+      padding: 12px 12px 86px;
+      gap: 10px;
       overflow-x: hidden;
       position: relative;
     }
 
-    /* Лёгкий снегопад по всему экрану */
     canvas#snowCanvas {
       position: fixed;
       inset: 0;
@@ -47,9 +46,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
     }
-    .greeting { font-size: 13px; opacity: 0.88; font-weight: 600; }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; opacity: 0.92; }
     .top-actions { display: flex; gap: 6px; align-items: center; }
     .pill-btn {
       padding: 6px 11px;
@@ -64,7 +62,9 @@
 
     .stage {
       position: relative;
-      height: 245px;
+      width: 100%;
+      min-height: 295px;
+      flex: 1;
       border-radius: 24px;
       overflow: hidden;
       background: #111526;
@@ -81,8 +81,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.36;
-      filter: blur(1.5px) saturate(1.25);
+      opacity: 0.38;
+      filter: blur(1px) saturate(1.25);
       display: none;
       z-index: 0;
     }
@@ -111,21 +111,29 @@
       backdrop-filter: blur(8px);
     }
 
-    .speakers-row {
+    .stage-center {
       position: relative;
       z-index: 2;
       display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: auto 0;
+    }
+
+    .speakers-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      padding: 0 4px;
     }
     .speaker {
-      width: 62px;
-      height: 62px;
+      width: 72px;
+      height: 72px;
       flex-shrink: 0;
-      border-radius: 20px;
-      background: rgba(12, 15, 26, 0.74);
-      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 22px;
+      background: rgba(12, 15, 26, 0.78);
+      border: 1px solid rgba(255,255,255,0.16);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
@@ -134,43 +142,40 @@
       transition: transform 0.06s ease-out;
     }
     .cone {
-      width: 40px;
-      height: 40px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #2b314d, #0d101b 72%);
-      border: 2px solid rgba(255,255,255,0.22);
+      border: 2px solid rgba(255,255,255,0.24);
       display: flex;
       align-items: center;
       justify-content: center;
       transition: transform 0.05s ease-out;
     }
     .cap {
-      width: 14px;
-      height: 14px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
-      box-shadow: 0 0 12px rgba(255, 77, 141, 0.6);
+      box-shadow: 0 0 14px rgba(255, 77, 141, 0.65);
     }
     .wave-ring {
       position: absolute;
-      inset: -5px;
-      border-radius: 24px;
+      inset: -6px;
+      border-radius: 26px;
       border: 2px solid var(--accent);
       opacity: 0;
       pointer-events: none;
     }
 
     .meta-box {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      min-width: 0;
+      width: 100%;
       text-align: center;
-      padding: 11px 14px;
-      border-radius: 18px;
-      background: rgba(9, 11, 20, 0.74);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.1);
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: rgba(9, 11, 20, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.12);
     }
     .meta-head {
       display: flex;
@@ -179,18 +184,17 @@
       gap: 8px;
     }
     .title {
-      font-size: 17px;
+      font-size: 19px;
       font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.25;
+      word-break: break-word;
     }
     .like-btn {
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 999px;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       flex-shrink: 0;
       font-size: 15px;
       cursor: pointer;
@@ -202,7 +206,7 @@
       background: rgba(255, 77, 141, 0.25);
       border-color: var(--accent);
     }
-    .artist { font-size: 12px; opacity: 0.75; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist { font-size: 13px; opacity: 0.78; margin-top: 4px; word-break: break-word; }
     .status { font-size: 12px; color: #ff94bc; margin-top: 4px; min-height: 16px; }
 
     .vibe-picker {
@@ -230,10 +234,10 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 14px;
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       backdrop-filter: blur(8px);
     }
     .row { display: flex; align-items: center; gap: 10px; }
@@ -292,10 +296,13 @@
       border-radius: 14px;
       background: linear-gradient(90deg, var(--accent), var(--accent2));
       color: #fff;
-      font-size: 15px;
+      font-size: 18px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(255, 77, 141, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .dock {
@@ -384,10 +391,7 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .filter-row {
-      display: flex;
-      gap: 8px;
-    }
+    .filter-row { display: flex; gap: 8px; }
     .filter-tab {
       flex: 1;
       padding: 7px 10px;
@@ -419,8 +423,6 @@
       gap: 8px;
       overflow-y: auto;
     }
-
-    /* Красивая карточка трека внутри шторки */
     .track-card {
       display: flex;
       align-items: center;
@@ -431,7 +433,6 @@
       border: 1px solid var(--border);
       background: rgba(255,255,255,0.04);
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .track-card.active {
       border-color: var(--accent);
@@ -472,22 +473,9 @@
       font-size: 12px;
       opacity: 0.72;
     }
-    .t-artist {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .t-dur {
-      margin-left: auto;
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-    }
-    .card-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .t-artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-dur { margin-left: auto; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .mini-like {
       width: 32px;
       height: 32px;
@@ -523,7 +511,7 @@
   <canvas id="snowCanvas"></canvas>
 
   <div class="topbar">
-    <span class="greeting" id="greeting">VibeMusic</span>
+    <span class="brand-title">VibeMusic</span>
     <div class="top-actions">
       <button class="pill-btn" id="wallBtn">Обои трека</button>
       <button class="pill-btn" id="clearWallBtn">Сброс</button>
@@ -540,10 +528,17 @@
       <span class="vibe-tag" id="bassBadge">Бас: 0%</span>
     </div>
 
-    <div class="speakers-row">
-      <div class="speaker" id="spkL">
-        <div class="wave-ring" id="ringL"></div>
-        <div class="cone" id="coneL"><div class="cap"></div></div>
+    <div class="stage-center">
+      <div class="speakers-row">
+        <div class="speaker" id="spkL">
+          <div class="wave-ring" id="ringL"></div>
+          <div class="cone" id="coneL"><div class="cap"></div></div>
+        </div>
+
+        <div class="speaker" id="spkR">
+          <div class="wave-ring" id="ringR"></div>
+          <div class="cone" id="coneR"><div class="cap"></div></div>
+        </div>
       </div>
 
       <div class="meta-box">
@@ -553,11 +548,6 @@
         </div>
         <div class="artist" id="artist">Перешли аудио в бота</div>
         <div class="status" id="status"></div>
-      </div>
-
-      <div class="speaker" id="spkR">
-        <div class="wave-ring" id="ringR"></div>
-        <div class="cone" id="coneR"><div class="cap"></div></div>
       </div>
     </div>
   </div>
@@ -581,7 +571,7 @@
     <div class="transport">
       <button class="mode-btn" id="shuffleBtn" title="Перемешать">🔀</button>
       <button class="step-btn" id="prevBtn" title="Предыдущий">⏮</button>
-      <button class="play-btn" id="playBtn">Play</button>
+      <button class="play-btn" id="playBtn" aria-label="Воспроизвести / Пауза">▶</button>
       <button class="step-btn" id="nextBtn" title="Следующий">⏭</button>
       <button class="mode-btn" id="loopBtn" title="Повтор трека">🔁</button>
     </div>
@@ -618,8 +608,6 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      const name = tg.initDataUnsafe?.user?.first_name;
-      if (name) document.getElementById("greeting").textContent = `Привет, ${name}`;
     }
 
     const VIBES = {
@@ -696,7 +684,6 @@
       v: 0.003 + Math.random() * 0.008
     }));
 
-    // Мягкие редкие снежинки по всему экрану
     const snowflakes = Array.from({ length: 24 }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -926,7 +913,7 @@
 
       if (autoplay && src) {
         audio.play().catch((err) => {
-          statusEl.textContent = "Нажми Play (" + (err?.message || "старт") + ")";
+          statusEl.textContent = "Нажми ▶ (" + (err?.message || "старт") + ")";
         });
       }
     }
@@ -1083,10 +1070,10 @@
       setSliderFill(seek);
     };
 
-    audio.onplay = () => { playBtn.textContent = "Pause"; statusEl.textContent = ""; renderPlaylist(); };
-    audio.onpause = () => { playBtn.textContent = "Play"; renderPlaylist(); };
+    audio.onplay = () => { playBtn.textContent = "❚❚"; statusEl.textContent = ""; renderPlaylist(); };
+    audio.onpause = () => { playBtn.textContent = "▶"; renderPlaylist(); };
     audio.onerror = () => {
-      playBtn.textContent = "Play";
+      playBtn.textContent = "▶";
       statusEl.textContent = "Ошибка аудиопотока — проверь /stream";
     };
     audio.onloadedmetadata = () => {
@@ -1144,7 +1131,6 @@
       });
       ctx.globalAlpha = 1;
 
-      // Снегопад на весь экран
       if (snowCanvas.width !== window.innerWidth || snowCanvas.height !== window.innerHeight) {
         snowCanvas.width = window.innerWidth;
         snowCanvas.height = window.innerHeight;
