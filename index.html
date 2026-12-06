@@ -1,424 +1,147 @@
-   <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mini App Player</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Player</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0b0d14;
+      margin: 0;
+      padding: 20px;
+      font-family: sans-serif;
+      background: #10121a;
       color: #fff;
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 16px;
-      gap: 14px;
+      gap: 16px;
     }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      opacity: 0.8;
+    .card {
+      background: #1b2030;
+      padding: 20px;
+      border-radius: 16px;
     }
-    .vibe-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.1);
-      font-size: 12px;
-    }
-    .stage {
-      position: relative;
-      height: 210px;
-      border-radius: 20px;
-      overflow: hidden;
-      background: #141826;
-      border: 1px solid rgba(255,255,255,0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    canvas {
-      position: absolute;
-      inset: 0;
+    .title { font-size: 22px; font-weight: 700; }
+    .artist { font-size: 14px; opacity: 0.75; margin-top: 4px; }
+    .msg { font-size: 13px; color: #ff8fb8; margin-top: 8px; min-height: 18px; }
+    button {
       width: 100%;
-      height: 100%;
-    }
-    .track-meta {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      padding: 12px 18px;
-      border-radius: 14px;
-      background: rgba(10, 12, 20, 0.55);
-      backdrop-filter: blur(8px);
-    }
-    .title { font-size: 20px; font-weight: 700; }
-    .artist { font-size: 13px; opacity: 0.75; margin-top: 2px; }
-    .status-note { font-size: 12px; color: #ff8fb8; margin-top: 6px; min-height: 16px; }
-
-    .lyrics-box {
-      flex: 1;
-      min-height: 170px;
-      max-height: 240px;
-      overflow-y: auto;
-      border-radius: 18px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.07);
       padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .line {
-      font-size: 15px;
-      line-height: 1.4;
-      color: rgba(255,255,255,0.42);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .line.active {
-      color: #fff;
-      font-size: 17px;
-      font-weight: 600;
-      transform: translateX(4px);
-    }
-
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: rgba(255,255,255,0.05);
-      padding: 14px;
-      border-radius: 18px;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: #ff4d8d;
-      cursor: pointer;
-    }
-    .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .time { font-size: 12px; opacity: 0.7; min-width: 38px; }
-    button.play-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(90deg, #ff4d8d, #7c5cff);
-      color: #fff;
       font-size: 16px;
       font-weight: 700;
-      cursor: pointer;
-    }
-    .switcher {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-    .chip {
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.04);
-      color: #fff;
-      padding: 7px 11px;
+      border: 0;
       border-radius: 12px;
-      font-size: 12px;
-      white-space: nowrap;
+      background: #ff4d8d;
+      color: #fff;
       cursor: pointer;
     }
-    .chip.active {
-      background: rgba(255, 77, 141, 0.25);
-      border-color: #ff4d8d;
-    }
+    input[type="range"] { width: 100%; }
+    .row { display: flex; justify-content: space-between; font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <span id="userGreeting">TG Music App</span>
-    <span class="vibe-badge" id="vibeBadge">Вайб: —</span>
+  <div class="card">
+    <div class="title" id="title">Нет трека</div>
+    <div class="artist" id="artist"></div>
+    <div class="msg" id="msg"></div>
   </div>
 
-  <div class="stage">
-    <canvas id="bgCanvas"></canvas>
-    <div class="track-meta">
-      <div class="title" id="trackTitle">Загрузка...</div>
-      <div class="artist" id="trackArtist"></div>
-      <div class="status-note" id="statusNote"></div>
-    </div>
-  </div>
-
-  <div class="lyrics-box" id="lyricsBox"></div>
-
-  <div class="controls">
+  <div class="card">
     <div class="row">
-      <span class="time" id="curTime">0:00</span>
-      <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1" />
-      <span class="time" id="durTime">0:00</span>
+      <span id="cur">0:00</span>
+      <span id="dur">0:00</span>
     </div>
-    <button class="play-btn" id="playBtn">Play</button>
+    <input type="range" id="seek" value="0" min="0" max="100" step="0.1" />
   </div>
 
-  <div class="switcher" id="trackSwitcher"></div>
-
-  <audio id="audio" preload="metadata"></audio>
+  <button id="playBtn">Play</button>
+  <audio id="audio"></audio>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      const firstName = tg.initDataUnsafe?.user?.first_name;
-      if (firstName) {
-        document.getElementById("userGreeting").textContent = `Привет, ${firstName}`;
-      }
+    if (window.Telegram?.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
     }
 
     const audio = document.getElementById("audio");
     const playBtn = document.getElementById("playBtn");
-    const seekBar = document.getElementById("seekBar");
-    const curTimeEl = document.getElementById("curTime");
-    const durTimeEl = document.getElementById("durTime");
-    const lyricsBox = document.getElementById("lyricsBox");
-    const trackTitle = document.getElementById("trackTitle");
-    const trackArtist = document.getElementById("trackArtist");
-    const statusNote = document.getElementById("statusNote");
-    const vibeBadge = document.getElementById("vibeBadge");
-    const trackSwitcher = document.getElementById("trackSwitcher");
-    const canvas = document.getElementById("bgCanvas");
-    const ctx = canvas.getContext("2d");
+    const seek = document.getElementById("seek");
+    const cur = document.getElementById("cur");
+    const dur = document.getElementById("dur");
+    const titleEl = document.getElementById("title");
+    const artistEl = document.getElementById("artist");
+    const msgEl = document.getElementById("msg");
 
-    let tracks = [];
-    let currentTrack = null;
-    let particles = [];
-
-    const vibeNames = {
-      neon: "Неон / Драйв",
-      anime: "Аниме / Ночь",
-      rain: "Дождь / Вайб",
-      search: "Поиск / Каталог"
-    };
-
-    function fmt(sec) {
-      if (!isFinite(sec) || sec < 0) return "0:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    function fmt(s) {
+      if (!isFinite(s) || s < 0) return "0:00";
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return m + ":" + (sec < 10 ? "0" : "") + sec;
     }
 
-    function initParticles(vibe) {
-      particles = Array.from({ length: 28 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: 2 + Math.random() * 4,
-        speedX: vibe === "rain" ? -0.004 : (Math.random() - 0.5) * 0.002,
-        speedY: vibe === "rain" ? 0.015 + Math.random() * 0.01 : 0.002 + Math.random() * 0.004
-      }));
-    }
+    async function init() {
+      const p = new URLSearchParams(window.location.search);
+      const qAudio = p.get("audio");
+      const qTitle = p.get("title");
+      const qArtist = p.get("artist");
+      const qId = p.get("id") || p.get("track");
 
-    function renderLyrics(lyrics) {
-      lyricsBox.innerHTML = "";
-      if (!lyrics || !lyrics.length) {
-        const div = document.createElement("div");
-        div.className = "line";
-        div.textContent = "Текст трека для этого результата не задан";
-        lyricsBox.appendChild(div);
+      if (qAudio) {
+        titleEl.textContent = qTitle || "Трек из поиска";
+        artistEl.textContent = qArtist || "";
+        audio.src = qAudio;
+        audio.load();
+        audio.play().catch(() => {
+          msgEl.textContent = "Нажми Play";
+        });
         return;
       }
-      lyrics.forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "line";
-        div.dataset.index = idx;
-        div.textContent = item.text;
-        div.onclick = () => {
-          audio.currentTime = item.time;
-          if (audio.paused) audio.play().catch(() => {});
-        };
-        lyricsBox.appendChild(div);
-      });
-    }
 
-    function renderSwitcher() {
-      trackSwitcher.innerHTML = "";
-      tracks.forEach((t) => {
-        const btn = document.createElement("button");
-        btn.className = "chip" + (currentTrack && currentTrack.id === t.id ? " active" : "");
-        btn.textContent = `${t.title}`;
-        btn.onclick = () => applyTrack(t, true);
-        trackSwitcher.appendChild(btn);
-      });
-    }
-
-    function applyTrack(trackObj, autoplay = false) {
-      if (!trackObj) return;
-      currentTrack = trackObj;
-      statusNote.textContent = "";
-
-      trackTitle.textContent = trackObj.title || "Без названия";
-      trackArtist.textContent = trackObj.artist || "";
-      const vibeKey = trackObj.vibe || "search";
-      vibeBadge.textContent = `Вайб: ${vibeNames[vibeKey] || vibeKey}`;
-
-      audio.pause();
-      audio.src = trackObj.audioUrl || "";
-      audio.load();
-      renderLyrics(trackObj.lyrics);
-      renderSwitcher();
-      initParticles(vibeKey);
-
-      if (autoplay && trackObj.audioUrl) {
-        audio.play().catch(() => {
-          statusNote.textContent = "Нажми Play для запуска звука";
-        });
-      }
-    }
-
-    async function loadCatalog() {
       try {
         const res = await fetch("./tracks.json?v=" + Date.now());
-        tracks = await res.json();
+        const list = await res.json();
+        const item = list.find(x => x.id === qId) || list[0];
+        if (!item) {
+          titleEl.textContent = "Список треков пуст";
+          return;
+        }
+        titleEl.textContent = item.title || "Без названия";
+        artistEl.textContent = item.artist || "";
+        audio.src = item.audioUrl || "";
+        audio.load();
       } catch (e) {
-        tracks = [];
+        titleEl.textContent = "Ошибка чтения tracks.json";
       }
-
-      const params = new URLSearchParams(window.location.search);
-      const paramAudio = params.get("audio");
-      const paramTitle = params.get("title");
-      const paramArtist = params.get("artist");
-      const paramId = params.get("id") || params.get("track");
-
-      if (paramAudio && paramTitle) {
-        const externalTrack = {
-          id: params.get("id") || "external",
-          title: paramTitle,
-          artist: paramArtist || "Каталог",
-          vibe: "search",
-          audioUrl: paramAudio,
-          lyrics: []
-        };
-        applyTrack(externalTrack, true);
-        return;
-      }
-
-      if (!tracks.length) {
-        trackTitle.textContent = "Каталог пуст";
-        trackArtist.textContent = "Добавь треки в tracks.json";
-        return;
-      }
-
-      const found = tracks.find((t) => t.id === paramId) || tracks[0];
-      applyTrack(found, Boolean(paramId));
     }
 
     playBtn.onclick = () => {
       if (!audio.src) {
-        statusNote.textContent = "Нет ссылки на аудиофайл";
+        msgEl.textContent = "Нет ссылки на аудио";
         return;
       }
       if (audio.paused) {
-        audio.play().catch(() => {
-          statusNote.textContent = "Не удалось запустить аудиопоток";
+        audio.play().catch(err => {
+          msgEl.textContent = "Ошибка звука: " + err.message;
         });
       } else {
         audio.pause();
       }
     };
 
-    audio.onplay = () => {
-      playBtn.textContent = "Pause";
-      statusNote.textContent = "";
-    };
+    audio.onplay = () => { playBtn.textContent = "Pause"; msgEl.textContent = ""; };
     audio.onpause = () => { playBtn.textContent = "Play"; };
-    audio.onerror = () => {
-      playBtn.textContent = "Play";
-      statusNote.textContent = "Ошибка загрузки аудио по ссылке";
-    };
-
+    audio.onerror = () => { msgEl.textContent = "Не удалось загрузить аудиофайл"; };
     audio.onloadedmetadata = () => {
-      durTimeEl.textContent = fmt(audio.duration);
-      seekBar.max = audio.duration || 100;
+      dur.textContent = fmt(audio.duration);
+      seek.max = audio.duration || 100;
     };
-
     audio.ontimeupdate = () => {
-      const t = audio.currentTime;
-      curTimeEl.textContent = fmt(t);
-      if (audio.duration) {
-        seekBar.value = t;
-      }
-      if (!currentTrack?.lyrics?.length) return;
-
-      let activeIdx = 0;
-      for (let i = 0; i < currentTrack.lyrics.length; i++) {
-        if (t >= currentTrack.lyrics[i].time) activeIdx = i;
-      }
-      const lines = lyricsBox.querySelectorAll(".line");
-      lines.forEach((el, i) => {
-        const isActive = i === activeIdx;
-        el.classList.toggle("active", isActive);
-        if (isActive) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      });
+      cur.textContent = fmt(audio.currentTime);
+      if (audio.duration) seek.value = audio.currentTime;
     };
+    seek.oninput = () => { audio.currentTime = Number(seek.value); };
 
-    seekBar.oninput = () => {
-      audio.currentTime = Number(seekBar.value);
-    };
-
-    function drawLoop() {
-      const rect = canvas.getBoundingClientRect();
-      if (canvas.width !== rect.width || canvas.height !== rect.height) {
-        canvas.width = rect.width;
-        canvas.height = rect.height;
-      }
-
-      const w = canvas.width;
-      const h = canvas.height;
-      const vibe = currentTrack?.vibe || "neon";
-      const pulse = !audio.paused ? 0.5 + 0.5 * Math.sin(performance.now() * 0.008) : 0.15;
-
-      ctx.clearRect(0, 0, w, h);
-
-      if (vibe === "anime") {
-        const g = ctx.createLinearGradient(0, 0, w, h);
-        g.addColorStop(0, "#1e1338");
-        g.addColorStop(1, "#3b1745");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.fillStyle = `rgba(255, 182, 213, ${0.45 + pulse * 0.3})`;
-        particles.forEach((p) => {
-          p.x += p.speedX;
-          p.y += p.speedY;
-          if (p.y > 1) p.y = -0.05;
-          if (p.x < 0) p.x = 1;
-          if (p.x > 1) p.x = 0;
-          ctx.beginPath();
-          ctx.ellipse(p.x * w, p.y * h, p.r * 1.3, p.r * 0.7, 0.5, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      } else if (vibe === "rain") {
-        ctx.fillStyle = "#0b1320";
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = `rgba(96, 165, 250, ${0.35 + pulse * 0.25})`;
-        ctx.lineWidth = 1.5;
-        particles.forEach((p) => {
-          p.x += p.speedX;
-          p.y += p.speedY;
-          if (p.y > 1) { p.y = -0.1; p.x = Math.random(); }
-          if (p.x < 0) p.x = 1;
-          ctx.beginPath();
-          ctx.moveTo(p.x * w, p.y * h);
-          ctx.lineTo((p.x - 0.02) * w, (p.y + 0.07) * h);
-          ctx.stroke();
-        });
-      } else {
-        ctx.fillStyle = "#110d24";
-        ctx.fillRect(0
+    init();
+  </script>
+</body>
+</html>
