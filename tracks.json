@@ -4,7 +4,7 @@
     "title": "Тело похудело",
     "artist": "Neon Drive",
     "vibe": "neon",
-    "audioUrl": "https://tymayma64-ux.github.io/tg-music-miniapp/audio/telo.mp3",
+    "audioUrl": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
     "lyrics": [
       { "time": 0, "text": "Включаем свет, ночной режим" },
       { "time": 4, "text": "Движение в такт, не тормозим" },
@@ -17,7 +17,7 @@
     "title": "Martin Rose",
     "artist": "Tokyo Night",
     "vibe": "anime",
-    "audioUrl": "https://tymayma64-ux.github.io/tg-music-miniapp/audio/martin-rose.mp3",
+    "audioUrl": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
     "lyrics": [
       { "time": 0, "text": "Огни Токио тают в тумане" },
       { "time": 4, "text": "Наушники греют уставшие мысли" },
@@ -30,7 +30,7 @@
     "title": "Ночной экспресс",
     "artist": "Cyber Rain",
     "vibe": "rain",
-    "audioUrl": "https://tymayma64-ux.github.io/tg-music-miniapp/audio/express.mp3",
+    "audioUrl": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
     "lyrics": [
       { "time": 0, "text": "Дождь барабанит по стеклу вагона" },
       { "time": 4, "text": "Мимо проносятся блики неона" },
