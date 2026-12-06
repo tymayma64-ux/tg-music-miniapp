@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VibeMusic Studio</title>
+  <title>VibeMusic</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -21,8 +21,9 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 14px;
+      padding: 14px 14px 86px;
       gap: 12px;
+      overflow-x: hidden;
     }
     .topbar {
       display: flex;
@@ -31,7 +32,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .greeting { font-size: 13px; opacity: 0.8; font-weight: 600; }
+    .greeting { font-size: 13px; opacity: 0.85; font-weight: 600; }
     .top-actions { display: flex; gap: 6px; align-items: center; }
     .pill-btn {
       padding: 6px 11px;
@@ -46,7 +47,7 @@
 
     .stage {
       position: relative;
-      height: 250px;
+      height: 245px;
       border-radius: 24px;
       overflow: hidden;
       background: #111526;
@@ -76,7 +77,6 @@
       height: 100%;
       z-index: 1;
     }
-
     .stage-top {
       position: relative;
       z-index: 2;
@@ -89,7 +89,7 @@
       font-size: 12px;
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(9, 11, 20, 0.68);
+      background: rgba(9, 11, 20, 0.7);
       border: 1px solid rgba(255,255,255,0.14);
       backdrop-filter: blur(8px);
     }
@@ -100,24 +100,25 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .speaker {
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
       border-radius: 20px;
-      background: rgba(12, 15, 26, 0.72);
+      background: rgba(12, 15, 26, 0.74);
       border: 1px solid rgba(255,255,255,0.14);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      transition: transform 0.06s ease-out, box-shadow 0.08s ease-out;
+      transition: transform 0.06s ease-out;
     }
     .cone {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #2b314d, #0d101b 72%);
       border: 2px solid rgba(255,255,255,0.22);
@@ -127,15 +128,15 @@
       transition: transform 0.05s ease-out;
     }
     .cap {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
       box-shadow: 0 0 12px rgba(255, 77, 141, 0.6);
     }
     .wave-ring {
       position: absolute;
-      inset: -6px;
+      inset: -5px;
       border-radius: 24px;
       border: 2px solid var(--accent);
       opacity: 0;
@@ -145,16 +146,18 @@
     .meta-box {
       position: relative;
       z-index: 2;
+      flex: 1;
+      min-width: 0;
       text-align: center;
-      padding: 12px 16px;
+      padding: 11px 14px;
       border-radius: 18px;
-      background: rgba(9, 11, 20, 0.68);
+      background: rgba(9, 11, 20, 0.72);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(255,255,255,0.1);
     }
-    .title { font-size: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .artist { font-size: 13px; opacity: 0.75; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .status { font-size: 12px; color: #ff94bc; margin-top: 5px; min-height: 16px; }
+    .title { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist { font-size: 12px; opacity: 0.75; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status { font-size: 12px; color: #ff94bc; margin-top: 4px; min-height: 16px; }
 
     .vibe-picker {
       display: flex;
@@ -187,9 +190,8 @@
       gap: 12px;
     }
     .row { display: flex; align-items: center; gap: 10px; }
-    .time { font-size: 12px; opacity: 0.72; min-width: 36px; text-align: center; }
+    .time { font-size: 12px; opacity: 0.72; min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
 
-    /* Красивый кастомный слайдер */
     input[type="range"].slider {
       -webkit-appearance: none;
       appearance: none;
@@ -212,20 +214,31 @@
       cursor: pointer;
     }
 
-    .vol-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding-top: 2px;
-    }
+    .vol-box { display: flex; align-items: center; gap: 10px; }
     .vol-icon { font-size: 15px; opacity: 0.85; user-select: none; }
     .vol-val { font-size: 12px; min-width: 38px; text-align: right; opacity: 0.8; font-variant-numeric: tabular-nums; }
 
+    .transport {
+      display: grid;
+      grid-template-columns: 56px 1fr 56px;
+      gap: 10px;
+      align-items: center;
+    }
+    .step-btn {
+      height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .step-btn:active { transform: scale(0.96); }
     .play-btn {
-      width: 100%;
-      padding: 14px;
+      height: 48px;
       border: 0;
-      border-radius: 15px;
+      border-radius: 14px;
       background: linear-gradient(90deg, var(--accent), var(--accent2));
       color: #fff;
       font-size: 16px;
@@ -233,20 +246,119 @@
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(255, 77, 141, 0.28);
     }
-    .play-btn:active { transform: scale(0.99); }
+    .play-btn:active { transform: scale(0.98); }
 
+    /* Нижняя панель + свайп вверх как в iOS */
+    .dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 20;
+      background: rgba(18, 22, 38, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      touch-action: none;
+      cursor: pointer;
+    }
+    .dock-handle {
+      width: 34px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.28);
+      margin: 0 auto 5px;
+    }
+    .dock-left { flex: 1; min-width: 0; }
+    .dock-title { font-size: 13px; font-weight: 700; }
+    .dock-sub { font-size: 11px; opacity: 0.7; }
+    .dock-btn {
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Выезжающая шторка со всеми треками */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 78vh;
+      z-index: 35;
+      background: #101424;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+      padding: 12px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet.open { transform: translateY(0); }
+    .sheet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      touch-action: none;
+    }
+    .sheet-title { font-size: 16px; font-weight: 700; }
+    .close-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
     .playlist {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 230px;
       overflow-y: auto;
     }
     .track-btn {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--panel);
@@ -256,7 +368,7 @@
     }
     .track-btn.active {
       border-color: var(--accent);
-      background: rgba(255, 77, 141, 0.16);
+      background: rgba(255, 77, 141, 0.18);
     }
     .t-name { font-size: 14px; font-weight: 600; }
     .t-sub { font-size: 12px; opacity: 0.65; margin-top: 2px; }
@@ -311,16 +423,39 @@
 
     <div class="vol-box">
       <span class="vol-icon">🔉</span>
-      <input type="range" class="slider" id="vol" value="85" min="0" max="100" step="1" />
+      <input type="range" class="slider" id="vol" value="100" min="0" max="100" step="1" />
       <span class="vol-icon">🔊</span>
-      <span class="vol-val" id="volVal">85%</span>
+      <span class="vol-val" id="volVal">100%</span>
     </div>
 
-    <button class="play-btn" id="playBtn">Play</button>
+    <div class="transport">
+      <button class="step-btn" id="prevBtn" title="Предыдущий">⏮</button>
+      <button class="play-btn" id="playBtn">Play</button>
+      <button class="step-btn" id="nextBtn" title="Следующий">⏭</button>
+    </div>
   </div>
 
-  <div class="playlist" id="playlist"></div>
-  <audio id="audio" preload="metadata"></audio>
+  <div class="dock" id="dockBar">
+    <div class="dock-left">
+      <div class="dock-handle"></div>
+      <div class="dock-title">↑ Свайп вверх или тап — все треки (<span id="trackCount">0</span>)</div>
+      <div class="dock-sub" id="dockCurrent">Очередь пуста</div>
+    </div>
+    <button class="dock-btn" id="openSheetBtn">Треки</button>
+  </div>
+
+  <div class="backdrop" id="backdrop"></div>
+  <div class="sheet" id="sheet">
+    <div class="dock-handle"></div>
+    <div class="sheet-top" id="sheetHeader">
+      <span class="sheet-title">Все треки</span>
+      <button class="close-btn" id="closeSheetBtn">Закрыть ↓</button>
+    </div>
+    <input class="search-input" id="searchInput" type="search" placeholder="Поиск по названию или автору..." />
+    <div class="playlist" id="playlist"></div>
+  </div>
+
+  <audio id="audio" preload="auto" playsinline></audio>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -341,6 +476,8 @@
 
     const audio = document.getElementById("audio");
     const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
     const seek = document.getElementById("seek");
     const vol = document.getElementById("vol");
     const volVal = document.getElementById("volVal");
@@ -353,12 +490,22 @@
     const bassBadge = document.getElementById("bassBadge");
     const vibePicker = document.getElementById("vibePicker");
     const playlistEl = document.getElementById("playlist");
+    const searchInput = document.getElementById("searchInput");
     const wallBtn = document.getElementById("wallBtn");
     const clearWallBtn = document.getElementById("clearWallBtn");
     const wallInput = document.getElementById("wallInput");
     const wallpaper = document.getElementById("wallpaper");
     const fxCanvas = document.getElementById("fxCanvas");
     const ctx = fxCanvas.getContext("2d");
+
+    const dockBar = document.getElementById("dockBar");
+    const openSheetBtn = document.getElementById("openSheetBtn");
+    const closeSheetBtn = document.getElementById("closeSheetBtn");
+    const backdrop = document.getElementById("backdrop");
+    const sheet = document.getElementById("sheet");
+    const sheetHeader = document.getElementById("sheetHeader");
+    const trackCountEl = document.getElementById("trackCount");
+    const dockCurrentEl = document.getElementById("dockCurrent");
 
     const spkL = document.getElementById("spkL");
     const spkR = document.getElementById("spkR");
@@ -370,18 +517,53 @@
     let activeVibe = "neon";
     let manualVibe = false;
     let library = [];
-    let currentTrack = null;
+    let currentIndex = -1;
     let apiBase = "";
-    let audioCtx = null;
-    let analyser = null;
-    let freqData = null;
 
-    const particles = Array.from({ length: 32 }, () => ({
+    const particles = Array.from({ length: 30 }, () => ({
       x: Math.random(),
       y: Math.random(),
       r: 2 + Math.random() * 4,
       v: 0.003 + Math.random() * 0.008
     }));
+
+    function openSheet() {
+      sheet.classList.add("open");
+      backdrop.classList.add("open");
+    }
+    function closeSheet() {
+      sheet.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    openSheetBtn.onclick = (e) => { e.stopPropagation(); openSheet(); };
+    dockBar.onclick = () => openSheet();
+    closeSheetBtn.onclick = () => closeSheet();
+    backdrop.onclick = () => closeSheet();
+
+    // Свайп вверх на нижней панели открывает шторку
+    let dockStartY = null;
+    dockBar.addEventListener("touchstart", (e) => {
+      dockStartY = e.touches[0].clientY;
+    }, { passive: true });
+    dockBar.addEventListener("touchend", (e) => {
+      if (dockStartY === null) return;
+      const dy = dockStartY - e.changedTouches[0].clientY;
+      dockStartY = null;
+      if (dy > 32) openSheet();
+    }, { passive: true });
+
+    // Свайп вниз по шапке шторки закрывает её
+    let sheetStartY = null;
+    sheetHeader.addEventListener("touchstart", (e) => {
+      sheetStartY = e.touches[0].clientY;
+    }, { passive: true });
+    sheetHeader.addEventListener("touchend", (e) => {
+      if (sheetStartY === null) return;
+      const dy = e.changedTouches[0].clientY - sheetStartY;
+      sheetStartY = null;
+      if (dy > 40) closeSheet();
+    }, { passive: true });
 
     function setSliderFill(el) {
       const min = Number(el.min || 0);
@@ -391,7 +573,6 @@
       el.style.setProperty("--pct", `${pct}%`);
     }
 
-    // «Встроенный ИИ» подбора вайба по тексту трека и исполнителя
     function detectSmartVibe(title = "", artist = "") {
       const s = `${title} ${artist}`.toLowerCase();
       if (/phonk|drift|bass|hard|агресс|фонк|дрифт|бас|club|клуб/.test(s)) return "phonk";
@@ -401,14 +582,14 @@
       return "neon";
     }
 
-    function applyVibe(key, isManual = false, autoLabel = "авто") {
+    function applyVibe(key, isManual = false) {
       if (!VIBES[key]) key = "neon";
       activeVibe = key;
       manualVibe = isManual;
       const v = VIBES[key];
       document.documentElement.style.setProperty("--accent", v.accent);
       document.documentElement.style.setProperty("--accent2", v.accent2);
-      vibeBadge.textContent = isManual ? `Вайб: ${v.name}` : `ИИ-вайб: ${v.name} (${autoLabel})`;
+      vibeBadge.textContent = isManual ? `Вайб: ${v.name}` : `ИИ-вайб: ${v.name}`;
       setSliderFill(seek);
       setSliderFill(vol);
       renderVibePicker();
@@ -450,44 +631,11 @@
           localStorage.setItem("vibe_wallpaper", String(reader.result));
           loadWallpaper();
         } catch (e) {
-          statusEl.textContent = "Картинка слишком большая для памяти";
+          statusEl.textContent = "Файл слишком большой для сохранения";
         }
       };
       reader.readAsDataURL(file);
     };
-
-    function setupAnalyser() {
-      if (audioCtx || !window.AudioContext) return;
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new Ctx();
-        const src = audioCtx.createMediaElementSource(audio);
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 256;
-        freqData = new Uint8Array(analyser.frequencyBinCount);
-        src.connect(analyser);
-        analyser.connect(audioCtx.destination);
-      } catch (e) {
-        analyser = null;
-      }
-    }
-
-    function getBassLevel(nowMs) {
-      if (audio.paused) return 0;
-      const volumeFactor = audio.volume;
-      if (analyser && freqData) {
-        analyser.getByteFrequencyData(freqData);
-        let sum = 0;
-        const bins = 12;
-        for (let i = 0; i < bins; i++) sum += freqData[i];
-        const avg = (sum / (bins * 255)) * volumeFactor;
-        if (avg > 0.02) return Math.min(1, avg * 1.45);
-      }
-      // Плавный ритмичный фолбэк, если поток пришёл без CORS-доступа к сэмплам
-      const bpmBeat = Math.pow(Math.max(0, Math.sin(nowMs * 0.0085)), 3);
-      const subWave = 0.5 + 0.5 * Math.cos(nowMs * 0.004);
-      return Math.min(1, (0.22 + bpmBeat * 0.65 * subWave) * (0.35 + 0.65 * volumeFactor));
-    }
 
     function fmt(sec) {
       if (!isFinite(sec) || sec < 0) return "0:00";
@@ -496,58 +644,77 @@
       return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
-    function selectTrack(track, autoplay = true) {
-      if (!track) return;
-      currentTrack = track;
+    function getTrackSrc(track) {
+      if (!track) return "";
+      if (track.audioUrl) return track.audioUrl;
+      if (apiBase && track.file_id) return `${apiBase}/stream/${track.file_id}`;
+      return "";
+    }
+
+    function selectTrackByIndex(idx, autoplay = true) {
+      if (!library.length) return;
+      currentIndex = ((idx % library.length) + library.length) % library.length;
+      const track = library[currentIndex];
+
       titleEl.textContent = track.title || "Без названия";
       artistEl.textContent = track.artist || "";
+      dockCurrentEl.textContent = `${track.title || "Трек"} — ${track.artist || ""}`;
       statusEl.textContent = "";
 
       if (!manualVibe) {
-        const smart = detectSmartVibe(track.title, track.artist);
-        applyVibe(smart, false, "авто");
+        applyVibe(detectSmartVibe(track.title, track.artist), false);
       }
 
-      const src = track.audioUrl || (apiBase && track.file_id ? `${apiBase}/stream/${track.file_id}` : "");
+      const src = getTrackSrc(track);
       audio.pause();
       audio.src = src;
+      audio.muted = false;
+      audio.volume = Number(vol.value) / 100;
       audio.load();
       renderPlaylist();
 
       if (autoplay && src) {
-        setupAnalyser();
-        if (audioCtx?.state === "suspended") audioCtx.resume().catch(() => {});
-        audio.play().catch(() => {
-          statusEl.textContent = "Нажми Play для запуска";
+        audio.play().catch((err) => {
+          statusEl.textContent = "Нажми Play (" + (err?.message || "старт") + ")";
         });
       }
     }
 
     function renderPlaylist() {
+      trackCountEl.textContent = String(library.length);
+      const q = searchInput.value.trim().toLowerCase();
       playlistEl.innerHTML = "";
-      library.forEach((t) => {
-        const id = t.id || t.file_id;
-        const curId = currentTrack?.id || currentTrack?.file_id;
+
+      const filtered = library
+        .map((t, idx) => ({ t, idx }))
+        .filter(({ t }) => !q || (t.title || "").toLowerCase().includes(q) || (t.artist || "").toLowerCase().includes(q));
+
+      filtered.forEach(({ t, idx }) => {
         const btn = document.createElement("button");
-        btn.className = "track-btn" + (id === curId ? " active" : "");
+        btn.className = "track-btn" + (idx === currentIndex ? " active" : "");
         btn.innerHTML = `
           <div>
-            <div class="t-name">${t.title}</div>
-            <div class="t-sub">${t.artist}</div>
+            <div class="t-name">${t.title || "Без названия"}</div>
+            <div class="t-sub">${t.artist || ""}</div>
           </div>
-          <span>▶</span>
+          <span>${idx === currentIndex && !audio.paused ? "❚❚" : "▶"}</span>
         `;
-        btn.onclick = () => selectTrack(t, true);
+        btn.onclick = () => {
+          selectTrackByIndex(idx, true);
+          closeSheet();
+        };
         playlistEl.appendChild(btn);
       });
     }
+
+    searchInput.oninput = () => renderPlaylist();
 
     async function init() {
       loadWallpaper();
       audio.volume = Number(vol.value) / 100;
       setSliderFill(vol);
       setSliderFill(seek);
-      applyVibe("neon", false, "авто");
+      applyVibe("neon", false);
 
       const p = new URLSearchParams(window.location.search);
       apiBase = (p.get("api") || "").replace(/\/$/, "");
@@ -556,29 +723,38 @@
       const qArtist = p.get("artist");
       const qId = p.get("id");
 
-      if (qAudio && qTitle) {
-        selectTrack({ id: qId, title: qTitle, artist: qArtist, audioUrl: qAudio }, true);
-      }
-
+      let loadedFromApi = false;
       if (apiBase) {
         try {
-          const res = await fetch(`${apiBase}/library`);
+          const res = await fetch(`${apiBase}/library?v=` + Date.now());
           const list = await res.json();
           if (Array.isArray(list) && list.length) {
             library = list;
-            renderPlaylist();
-            if (!qAudio) selectTrack(library[0], false);
-            return;
+            loadedFromApi = true;
           }
         } catch (e) {}
       }
 
-      try {
-        const res = await fetch("./tracks.json?v=" + Date.now());
-        library = await res.json();
-        renderPlaylist();
-        if (!qAudio && library.length) selectTrack(library[0], false);
-      } catch (e) {}
+      if (!loadedFromApi) {
+        try {
+          const res = await fetch("./tracks.json?v=" + Date.now());
+          const list = await res.json();
+          if (Array.isArray(list) && list.length) library = list;
+        } catch (e) {}
+      }
+
+      if (qAudio && qTitle) {
+        const foundIdx = library.findIndex((x) => (x.id || x.file_id) === qId || x.audioUrl === qAudio);
+        if (foundIdx >= 0) {
+          selectTrackByIndex(foundIdx, true);
+        } else {
+          library.unshift({ id: qId || "current", title: qTitle, artist: qArtist || "", audioUrl: qAudio });
+          selectTrackByIndex(0, true);
+        }
+      } else if (library.length) {
+        selectTrackByIndex(0, false);
+      }
+      renderPlaylist();
     }
 
     playBtn.onclick = () => {
@@ -586,19 +762,24 @@
         statusEl.textContent = "Нет ссылки на аудио";
         return;
       }
-      setupAnalyser();
-      if (audioCtx?.state === "suspended") audioCtx.resume().catch(() => {});
+      audio.muted = false;
+      audio.volume = Math.max(0.05, Number(vol.value) / 100);
       if (audio.paused) {
-        audio.play().catch(() => {
-          statusEl.textContent = "Не удалось запустить звук";
+        audio.play().catch((err) => {
+          statusEl.textContent = "Ошибка воспроизведения: " + (err?.message || "проверь звук");
         });
       } else {
         audio.pause();
       }
     };
 
+    prevBtn.onclick = () => selectTrackByIndex(currentIndex - 1, true);
+    nextBtn.onclick = () => selectTrackByIndex(currentIndex + 1, true);
+    audio.onended = () => selectTrackByIndex(currentIndex + 1, true);
+
     vol.oninput = () => {
       const v = Number(vol.value);
+      audio.muted = false;
       audio.volume = v / 100;
       volVal.textContent = `${v}%`;
       setSliderFill(vol);
@@ -609,9 +790,12 @@
       setSliderFill(seek);
     };
 
-    audio.onplay = () => { playBtn.textContent = "Pause"; statusEl.textContent = ""; };
-    audio.onpause = () => { playBtn.textContent = "Play"; };
-    audio.onerror = () => { playBtn.textContent = "Play"; statusEl.textContent = "Ошибка загрузки аудио"; };
+    audio.onplay = () => { playBtn.textContent = "Pause"; statusEl.textContent = ""; renderPlaylist(); };
+    audio.onpause = () => { playBtn.textContent = "Play"; renderPlaylist(); };
+    audio.onerror = () => {
+      playBtn.textContent = "Play";
+      statusEl.textContent = "Ошибка аудиопотока — проверь /stream";
+    };
     audio.onloadedmetadata = () => {
       dur.textContent = fmt(audio.duration);
       seek.max = audio.duration || 100;
@@ -632,23 +816,21 @@
       }
       const w = fxCanvas.width;
       const h = fxCanvas.height;
-      const bass = getBassLevel(now);
-      const pct = Math.round(bass * 100);
-      bassBadge.textContent = `Бас: ${pct}%`;
 
-      // Анимация динамиков от баса
-      const boxScale = 1 + bass * 0.09;
-      const coneScale = 1 + bass * 0.22;
-      spkL.style.transform = `scale(${boxScale})`;
-      spkR.style.transform = `scale(${boxScale})`;
-      coneL.style.transform = `scale(${coneScale})`;
-      coneR.style.transform = `scale(${coneScale})`;
+      const bass = !audio.paused
+        ? Math.min(1, (0.28 + 0.65 * Math.pow(Math.max(0, Math.sin(now * 0.0085)), 3)) * (0.3 + 0.7 * audio.volume))
+        : 0;
+
+      bassBadge.textContent = `Бас: ${Math.round(bass * 100)}%`;
+      spkL.style.transform = `scale(${1 + bass * 0.09})`;
+      spkR.style.transform = `scale(${1 + bass * 0.09})`;
+      coneL.style.transform = `scale(${1 + bass * 0.22})`;
+      coneR.style.transform = `scale(${1 + bass * 0.22})`;
       ringL.style.opacity = String(bass * 0.85);
       ringR.style.opacity = String(bass * 0.85);
       ringL.style.transform = `scale(${1 + bass * 0.25})`;
       ringR.style.transform = `scale(${1 + bass * 0.25})`;
 
-      // Фоновые волны / частицы
       const v = VIBES[activeVibe] || VIBES.neon;
       ctx.clearRect(0, 0, w, h);
       if (!wallpaper.classList.contains("visible")) {
