@@ -59,13 +59,8 @@
       cursor: pointer;
     }
     .pill-btn:active { transform: scale(0.97); }
-    .pill-btn.active {
+    .pill-btn.active, .pill-btn.armed {
       background: rgba(255, 77, 141, 0.25);
-      border-color: var(--accent);
-      color: #ffb3cf;
-    }
-    .pill-btn.armed {
-      background: rgba(255, 77, 141, 0.28);
       border-color: var(--accent);
       color: #ffb3cf;
     }
@@ -122,7 +117,7 @@
       backdrop-filter: blur(8px);
     }
 
-    /* Оверлей текста песни в стиле Spotify поверх сцены */
+    /* Панель текста песни в стиле Spotify */
     .lyrics-box {
       position: relative;
       z-index: 3;
@@ -130,7 +125,7 @@
       margin: 10px 0;
       padding: 14px;
       border-radius: 20px;
-      background: rgba(8, 10, 18, 0.82);
+      background: rgba(8, 10, 18, 0.84);
       backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       display: none;
@@ -162,7 +157,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       padding-right: 4px;
       scroll-behavior: smooth;
     }
@@ -170,40 +165,21 @@
       font-size: 15px;
       line-height: 1.4;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.45);
+      color: rgba(255, 255, 255, 0.44);
       transition: color 0.18s ease, transform 0.18s ease;
       cursor: pointer;
     }
     .lyric-line.active {
       color: #fff;
       font-size: 17px;
-      text-shadow: 0 0 14px rgba(255, 77, 141, 0.45);
+      text-shadow: 0 0 14px rgba(255, 77, 141, 0.5);
       transform: translateX(3px);
     }
     .lyric-plain {
       font-size: 14px;
-      line-height: 1.55;
-      color: rgba(255, 255, 255, 0.86);
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.88);
       white-space: pre-wrap;
-    }
-    .lyrics-editor {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-    .lyrics-editor.open { display: flex; }
-    .lyrics-editor textarea {
-      flex: 1;
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(0,0,0,0.45);
-      color: #fff;
-      padding: 10px;
-      font-size: 13px;
-      resize: none;
-      outline: none;
     }
 
     .stage-body {
@@ -604,27 +580,18 @@
 
     <div class="stage-top">
       <span class="vibe-tag" id="vibeBadge">Вайб: авто</span>
-      <span class="vibe-tag" id="lyricsStatusBadge" style="display:none;">Лирика</span>
+      <span class="vibe-tag" id="lyricsStatusBadge" style="display:none;">Текст</span>
     </div>
 
     <div class="lyrics-box" id="lyricsBox">
       <div class="lyrics-head">
         <span id="lyricsSourceLabel">Автопоиск текста...</span>
         <div class="lyrics-actions">
-          <button class="lyrics-mini-btn" id="editLyricsBtn">Свой текст</button>
+          <button class="lyrics-mini-btn" id="retryLyricsBtn" title="Найти заново">↻</button>
           <button class="lyrics-mini-btn" id="closeLyricsBtn">✕</button>
         </div>
       </div>
-
       <div class="lyrics-scroll" id="lyricsScroll"></div>
-
-      <div class="lyrics-editor" id="lyricsEditor">
-        <textarea id="lyricsTextarea" placeholder="Вставь сюда текст песни (можно построчно или с таймингами [00:15.00] строчка)..."></textarea>
-        <div class="lyrics-actions">
-          <button class="lyrics-mini-btn" id="saveLyricsBtn">Сохранить</button>
-          <button class="lyrics-mini-btn" id="cancelLyricsBtn">Отмена</button>
-        </div>
-      </div>
     </div>
 
     <div class="stage-body">
@@ -713,12 +680,8 @@
     const lyricsStatusBadge = document.getElementById("lyricsStatusBadge");
     const lyricsSourceLabel = document.getElementById("lyricsSourceLabel");
     const lyricsScroll = document.getElementById("lyricsScroll");
-    const editLyricsBtn = document.getElementById("editLyricsBtn");
+    const retryLyricsBtn = document.getElementById("retryLyricsBtn");
     const closeLyricsBtn = document.getElementById("closeLyricsBtn");
-    const lyricsEditor = document.getElementById("lyricsEditor");
-    const lyricsTextarea = document.getElementById("lyricsTextarea");
-    const saveLyricsBtn = document.getElementById("saveLyricsBtn");
-    const cancelLyricsBtn = document.getElementById("cancelLyricsBtn");
 
     const seek = document.getElementById("seek");
     const cur = document.getElementById("cur");
@@ -760,17 +723,16 @@
     let onlyFavorites = false;
     let lyricsOpen = false;
 
-    // Состояние текста текущего трека
-    let syncedLines = []; // [{ time: sec, text: "..." }]
+    let syncedLines = [];
     let plainText = "";
     let activeLyricIdx = -1;
+    let lyricsCache = {};
 
     let exitArmed = false;
     let exitTimer = null;
 
     let favorites = JSON.parse(localStorage.getItem("vibe_favorites") || "[]");
     let trackWallpapers = JSON.parse(localStorage.getItem("vibe_track_walls") || "{}");
-    let customLyrics = JSON.parse(localStorage.getItem("vibe_custom_lyrics") || "{}");
 
     const particles = Array.from({ length: 26 }, () => ({
       x: Math.random(),
@@ -793,11 +755,16 @@
       return String(track?.file_id || track?.id || track?.title || "default");
     }
 
+    // Умная очистка названий от Telegram-тегов, ссылок, скобок и ремикс-приписок
     function cleanQueryPart(s = "") {
       return String(s)
-        .replace(/\.(mp3|wav|flac|m4a|ogg)$/i, "")
-        .replace(/\(official.*?\)|\[official.*?\]|\(lyrics.*?\)|\[lyrics.*?\]|\(audio.*?\)|\(prod\..*?\)/gi, "")
-        .replace(/[_]+/g, " ")
+        .replace(/\.(mp3|wav|flac|m4a|ogg|aac)$/i, "")
+        .replace(/https?:\/\/\S+|t\.me\/\S+|@\w+/gi, "")
+        .replace(/\([^)]*(official|lyrics|audio|video|slowed|reverb|bass|boosted|remix|prod|feat|ft\.|клип|премьера)[^)]*\)/gi, "")
+        .replace(/\[[^\]]*(official|lyrics|audio|video|slowed|reverb|bass|boosted|remix|prod|feat|ft\.)[^\]]*\]/gi, "")
+        .replace(/\b(feat\.|ft\.|prod\. by)\b.*/gi, "")
+        .replace(/[_|]+/g, " ")
+        .replace(/\s{2,}/g, " ")
         .trim();
     }
 
@@ -844,7 +811,7 @@
       } else {
         lyricsScroll.innerHTML = `
           <div class="lyric-plain" style="opacity:0.7;">
-            Текст песни не найден автоматически. Нажми «Свой текст» сверху, чтобы вставить текст или тайминги вручную.
+            Для этого трека текст не найден в базе. Попробуй нажать ↻ или проверь название файла.
           </div>
         `;
       }
@@ -869,7 +836,63 @@
       }
     }
 
-    async function loadLyricsForTrack(track) {
+    async function fetchLyricsAuto(qTitle, qArtist) {
+      // 1. Точный запрос в LRCLIB
+      if (qTitle && qArtist) {
+        try {
+          const params = new URLSearchParams({ track_name: qTitle, artist_name: qArtist });
+          const r = await fetch(`https://lrclib.net/api/get?${params.toString()}`);
+          if (r.ok) {
+            const d = await r.json();
+            if (d?.syncedLyrics || d?.plainLyrics) return { data: d, source: "Автопоиск (LRCLIB)" };
+          }
+        } catch (e) {}
+      }
+
+      // 2. Поиск по связке "Артист Название" в LRCLIB
+      const fullQuery = `${qArtist} ${qTitle}`.trim();
+      if (fullQuery) {
+        try {
+          const r = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(fullQuery)}`);
+          if (r.ok) {
+            const arr = await r.json();
+            if (Array.isArray(arr) && arr.length) {
+              const hit = arr.find((x) => x.syncedLyrics) || arr.find((x) => x.plainLyrics);
+              if (hit) return { data: hit, source: "Автопоиск (LRCLIB)" };
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 3. Поиск только по названию трека (если артист в файле указан неверно)
+      if (qTitle && qArtist) {
+        try {
+          const r = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(qTitle)}`);
+          if (r.ok) {
+            const arr = await r.json();
+            if (Array.isArray(arr) && arr.length) {
+              const hit = arr.find((x) => x.syncedLyrics) || arr.find((x) => x.plainLyrics);
+              if (hit) return { data: hit, source: "Найдено по названию" };
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 4. Резерв через Lyrics.ovh
+      if (qArtist && qTitle) {
+        try {
+          const r = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(qArtist)}/${encodeURIComponent(qTitle)}`);
+          if (r.ok) {
+            const d = await r.json();
+            if (d?.lyrics) return { data: { plainLyrics: d.lyrics }, source: "Автопоиск (Lyrics.ovh)" };
+          }
+        } catch (e) {}
+      }
+
+      return null;
+    }
+
+    async function loadLyricsForTrack(track, forceRefresh = false) {
       syncedLines = [];
       plainText = "";
       if (!track) {
@@ -878,61 +901,44 @@
       }
 
       const key = trackKey(track);
-      if (customLyrics[key]) {
-        const raw = customLyrics[key];
-        const parsed = parseSyncedLrc(raw);
-        if (parsed.length) syncedLines = parsed;
-        else plainText = raw;
-        renderLyricsView("Свой сохранённый текст");
+      if (!forceRefresh && lyricsCache[key]) {
+        const cached = lyricsCache[key];
+        syncedLines = cached.syncedLines || [];
+        plainText = cached.plainText || "";
+        renderLyricsView(cached.source || "Текст песни");
         return;
       }
 
-      const titleClean = cleanQueryPart(track.title || "");
-      const artistClean = cleanQueryPart(track.artist || "");
-      let qTitle = titleClean;
-      let qArtist = artistClean;
+      let qTitle = cleanQueryPart(track.title || "");
+      let qArtist = cleanQueryPart(track.artist || "");
 
-      // Если исполнитель не указан, а в названии есть "Артист - Песня"
-      if (!qArtist && titleClean.includes(" - ")) {
-        const parts = titleClean.split(" - ");
-        qArtist = parts[0].trim();
+      // Если в названии есть "Артист - Песня", разбиваем автоматически
+      if (qTitle.includes(" - ")) {
+        const parts = qTitle.split(" - ");
+        if (!qArtist || qArtist.toLowerCase() === "мой трек") {
+          qArtist = parts[0].trim();
+        }
         qTitle = parts.slice(1).join(" - ").trim();
       }
+      if (qArtist.toLowerCase() === "мой трек" || qArtist.toLowerCase() === "unknown") {
+        qArtist = "";
+      }
 
-      renderLyricsView("Ищу текст...");
+      renderLyricsView("Ищу текст песни...");
 
-      try {
-        const params = new URLSearchParams();
-        if (qTitle) params.set("track_name", qTitle);
-        if (qArtist) params.set("artist_name", qArtist);
+      const result = await fetchLyricsAuto(qTitle, qArtist);
+      if (trackKey(library[currentIndex]) !== key) return;
 
-        let res = await fetch(`https://lrclib.net/api/get?${params.toString()}`);
-        let data = res.ok ? await res.json() : null;
-
-        if (!data || (!data.syncedLyrics && !data.plainLyrics)) {
-          const searchRes = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(`${qArtist} ${qTitle}`.trim())}`);
-          const arr = searchRes.ok ? await searchRes.json() : [];
-          if (Array.isArray(arr) && arr.length) {
-            data = arr.find((x) => x.syncedLyrics) || arr.find((x) => x.plainLyrics) || null;
-          }
-        }
-
-        // Проверяем, что мы всё ещё на том же треке
-        if (trackKey(library[currentIndex]) !== key) return;
-
-        if (data?.syncedLyrics) {
-          syncedLines = parseSyncedLrc(data.syncedLyrics);
-          renderLyricsView("Синхронный текст (LRCLIB)");
-        } else if (data?.plainLyrics) {
-          plainText = data.plainLyrics;
-          renderLyricsView("Текст песни (LRCLIB)");
-        } else {
-          renderLyricsView("Текст не найден");
-        }
-      } catch (e) {
-        if (trackKey(library[currentIndex]) === key) {
-          renderLyricsView("Не удалось загрузить текст");
-        }
+      if (result?.data?.syncedLyrics) {
+        syncedLines = parseSyncedLrc(result.data.syncedLyrics);
+        lyricsCache[key] = { syncedLines, plainText: "", source: result.source };
+        renderLyricsView(result.source);
+      } else if (result?.data?.plainLyrics) {
+        plainText = result.data.plainLyrics;
+        lyricsCache[key] = { syncedLines: [], plainText, source: result.source };
+        renderLyricsView(result.source);
+      } else {
+        renderLyricsView("Текст не найден");
       }
     }
 
@@ -949,35 +955,9 @@
 
     lyricsToggleBtn.onclick = () => setLyricsOpen(!lyricsOpen);
     closeLyricsBtn.onclick = () => setLyricsOpen(false);
-
-    editLyricsBtn.onclick = () => {
+    retryLyricsBtn.onclick = () => {
       const track = library[currentIndex];
-      if (!track) return;
-      const key = trackKey(track);
-      lyricsTextarea.value = customLyrics[key] || plainText || "";
-      lyricsEditor.classList.add("open");
-      lyricsScroll.style.display = "none";
-    };
-
-    cancelLyricsBtn.onclick = () => {
-      lyricsEditor.classList.remove("open");
-      lyricsScroll.style.display = "flex";
-    };
-
-    saveLyricsBtn.onclick = () => {
-      const track = library[currentIndex];
-      if (!track) return;
-      const key = trackKey(track);
-      const val = lyricsTextarea.value.trim();
-      if (val) {
-        customLyrics[key] = val;
-      } else {
-        delete customLyrics[key];
-      }
-      localStorage.setItem("vibe_custom_lyrics", JSON.stringify(customLyrics));
-      lyricsEditor.classList.remove("open");
-      lyricsScroll.style.display = "flex";
-      loadLyricsForTrack(track);
+      if (track) loadLyricsForTrack(track, true);
     };
 
     function resetExitBtn() {
@@ -1009,10 +989,6 @@
         window.close();
       }
     };
-
-    function trackKey(track) {
-      return String(track?.file_id || track?.id || track?.title || "default");
-    }
 
     function saveFavorites() {
       localStorage.setItem("vibe_favorites", JSON.stringify(favorites));
