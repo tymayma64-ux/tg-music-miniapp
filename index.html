@@ -140,7 +140,6 @@
       backdrop-filter: blur(8px);
     }
 
-    /* Фиксированное окно текста ~3 строки с точной сеткой строк */
     .lyrics-box {
       position: relative;
       z-index: 3;
@@ -178,7 +177,6 @@
       background: rgba(255, 77, 141, 0.28);
       border-color: var(--accent);
     }
-    /* Высота ровно 3 строки по 28px = 84px */
     .lyrics-viewport {
       height: 84px;
       overflow: hidden;
@@ -192,7 +190,6 @@
       padding-top: 28px;
       padding-bottom: 28px;
       will-change: transform;
-      transition: transform 0.12s linear;
     }
     .lyric-line {
       height: 28px;
@@ -705,6 +702,9 @@
 
   <script>
     const LINE_H = 28;
+    // Положительное значение = сдвигает текст по таймингу вперёд/назад под вокал (сохраняется на трек)
+    const DEFAULT_LEAD_SEC = 1.5;
+
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
@@ -809,8 +809,9 @@
     let syncedLines = [];
     let plainText = "";
     let activeLyricIdx = -1;
-    let lyricOffsetSec = 0;
+    let lyricOffsetSec = DEFAULT_LEAD_SEC;
     let lyricsCache = {};
+    let savedOffsets = JSON.parse(localStorage.getItem("vibe_lyric_offsets") || "{}");
     let coverCache = {};
 
     let audioCtx = null;
@@ -1022,7 +1023,6 @@
       }
     }
 
-    // Жёсткий перевод по строкам: активная строка всегда на 2-й слот (по центру окна 84px)
     function syncLyricToTime(rawSec, force = false) {
       if (!lyricsOpen || !syncedLines.length) return;
       const sec = rawSec + lyricOffsetSec;
@@ -1039,15 +1039,24 @@
       lyricsTrack.style.transform = `translateY(${-idx * LINE_H}px)`;
     }
 
+    function persistCurrentTrackOffset() {
+      const track = library[currentIndex];
+      if (!track) return;
+      savedOffsets[trackKey(track)] = lyricOffsetSec;
+      localStorage.setItem("vibe_lyric_offsets", JSON.stringify(savedOffsets));
+    }
+
     syncMinusBtn.onclick = () => {
       haptic("light");
       lyricOffsetSec = Math.round((lyricOffsetSec - 0.5) * 10) / 10;
+      persistCurrentTrackOffset();
       updateLyricsHeaderLabel(lyricsSourceLabel.dataset.base || "Текст");
       syncLyricToTime(audio.currentTime || 0, true);
     };
     syncPlusBtn.onclick = () => {
       haptic("light");
       lyricOffsetSec = Math.round((lyricOffsetSec + 0.5) * 10) / 10;
+      persistCurrentTrackOffset();
       updateLyricsHeaderLabel(lyricsSourceLabel.dataset.base || "Текст");
       syncLyricToTime(audio.currentTime || 0, true);
     };
@@ -1095,9 +1104,11 @@
     }
 
     async function loadLyricsForTrack(track, forceRefresh = false) {
-      syncedLines = []; plainText = ""; lyricOffsetSec = 0;
-      if (!track) { renderLyricsView("Нет трека"); return; }
+      syncedLines = []; plainText = "";
+      if (!track) { lyricOffsetSec = DEFAULT_LEAD_SEC; renderLyricsView("Нет трека"); return; }
       const key = trackKey(track);
+      lyricOffsetSec = typeof savedOffsets[key] === "number" ? savedOffsets[key] : DEFAULT_LEAD_SEC;
+
       if (!forceRefresh && lyricsCache[key]) {
         const c = lyricsCache[key]; syncedLines = c.syncedLines || []; plainText = c.plainText || "";
         renderLyricsView(c.source || "Текст"); return;
@@ -1346,7 +1357,6 @@
       if (fxCanvas.width !== rect.width || fxCanvas.height !== rect.height) { fxCanvas.width = rect.width; fxCanvas.height = rect.height; }
       const w = fxCanvas.width, h = fxCanvas.height;
 
-      // Плавная покадровая сверка лирики пока трек играет
       if (!audio.paused && lyricsOpen && syncedLines.length) {
         syncLyricToTime(audio.currentTime || 0, false);
       }
