@@ -1,0 +1,41 @@
+[
+  {
+    "id": "telo-pohudelo",
+    "title": "Тело похудело",
+    "artist": "Neon Drive",
+    "vibe": "neon",
+    "audioUrl": "https://ВАШ_НИК.github.io/tg-music-miniapp/audio/telo.mp3",
+    "lyrics": [
+      { "time": 0, "text": "Включаем свет, ночной режим" },
+      { "time": 4, "text": "Движение в такт, не тормозим" },
+      { "time": 8, "text": "Пульс набирает новый ход" },
+      { "time": 12, "text": "Всё лишнее сгорает влёт" }
+    ]
+  },
+  {
+    "id": "martin-rose",
+    "title": "Martin Rose",
+    "artist": "Tokyo Night",
+    "vibe": "anime",
+    "audioUrl": "https://ВАШ_НИК.github.io/tg-music-miniapp/audio/martin-rose.mp3",
+    "lyrics": [
+      { "time": 0, "text": "Огни Токио тают в тумане" },
+      { "time": 4, "text": "Наушники греют уставшие мысли" },
+      { "time": 8, "text": "Лёгкий ветер касается прядей" },
+      { "time": 12, "text": "Мы остаёмся в этом моменте" }
+    ]
+  },
+  {
+    "id": "nochnoy-express",
+    "title": "Ночной экспресс",
+    "artist": "Cyber Rain",
+    "vibe": "rain",
+    "audioUrl": "https://ВАШ_НИК.github.io/tg-music-miniapp/audio/express.mp3",
+    "lyrics": [
+      { "time": 0, "text": "Дождь барабанит по стеклу вагона" },
+      { "time": 4, "text": "Мимо проносятся блики неона" },
+      { "time": 8, "text": "Город не спит даже в три часа" },
+      { "time": 12, "text": "В ритме колёс растворяются слова" }
+    ]
+  }
+]
